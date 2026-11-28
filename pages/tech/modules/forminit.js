@@ -172,38 +172,38 @@ function mapFieldsToForminit(fields) {
 }
 
 /* ============================================================
-   3. ENVIO BASE
+   3. ENVIO BASE — múltiplos arquivos
    ============================================================ */
 
 let activeSubmissions = 0;
 
-async function postToForminit(fields, file) {
+async function postToForminit(fields, files) {
   if (activeSubmissions > 0) {
     return { ok: false, error: 'Já existe um envio em andamento. Aguarde a conclusão.' };
   }
   activeSubmissions++;
 
+  // Normaliza: aceita File[], File, null
+  const fileArray = Array.isArray(files)
+    ? files
+    : (files ? [files] : []);
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    if (file) {
-      const check = validateFile(file);
-      if (!check.ok) {
-        return { ok: false, error: check.error };
+    // Valida todos os arquivos de uma vez
+    if (fileArray.length > 0) {
+      for (const f of fileArray) {
+        const check = validateFile(f);
+        if (!check.ok) return { ok: false, error: check.error };
       }
     }
 
-    // ---- Mapeia campos ----
     const mappedFields = mapFieldsToForminit(fields);
-
-    // ---- DEBUG: mostra o que vai ser enviado ----
-    debugLog('Campos brutos (entrada):', fields);
-    debugLog('Campos mapeados (saída para Forminit):', mappedFields);
 
     const formData = new FormData();
     Object.entries(mappedFields).forEach(([name, value]) => {
-      // Não envia campos vazios (evita "Full Name: (empty)")
       if (value === '' || value == null) return;
       formData.append(name, value);
     });
@@ -212,18 +212,28 @@ async function postToForminit(fields, file) {
     formData.append('_submitted_at', new Date().toISOString());
     formData.append('_source', 'fgp-tech');
 
-    if (file) {
-      formData.append('fi-file-attachment', file, file.name);
-    }
+    // ---- Múltiplos arquivos ----
+    // Estratégia: repetir o mesmo nome (padrão multipart).
+    // Se o painel do Forminit aceitar só 1, ele pega o primeiro e ignora
+    // os demais. Nesse caso, crie blocos separados no painel:
+    //   fi-file-attachment_1, fi-file-attachment_2, ...
+    // e troque o loop abaixo por fileArray.forEach((f, i) => ...).
+    fileArray.forEach((f) => {
+      formData.append('fi-file-attachment', f, f.name);
+    });
 
-    // ---- DEBUG: mostra o FormData final ----
-    if (DEBUG_FORMS) {
-      const payload = {};
+    // ---- DEBUG ----
+    debugLog('Payload final (FormData → JSON):', (() => {
+      const out = {};
       for (const [key, value] of formData.entries()) {
-        payload[key] = value instanceof File ? `<File: ${value.name}>` : value;
+        if (value instanceof File) {
+          out[key] = (out[key] ? out[key] + ', ' : '') + `<File: ${value.name}>`;
+        } else {
+          out[key] = value;
+        }
       }
-      debugLog('Payload final (FormData → JSON):', payload);
-    }
+      return out;
+    })());
 
     const response = await fetch(FORMINIT_ENDPOINT, {
       method: 'POST',
@@ -237,13 +247,8 @@ async function postToForminit(fields, file) {
     if (!response.ok) {
       let serverMessage = '';
       let serverData = null;
-      try {
-        serverData = await response.json();
-        serverMessage = serverData?.error || serverData?.message || '';
-      } catch (_) {}
-
+      try { serverData = await response.json(); serverMessage = serverData?.error || serverData?.message || ''; } catch (_) {}
       console.error('[FGP][forminit] Erro HTTP', response.status, serverData);
-
       const hint = HTTP_ERROR_HINTS[response.status] || `Falha no envio (HTTP ${response.status}).`;
       return { ok: false, error: serverMessage || hint, data: serverData };
     }
@@ -252,30 +257,18 @@ async function postToForminit(fields, file) {
     try { data = await response.json(); } catch (_) { data = null; }
 
     if (data && data.success === false) {
-      console.error('[FGP][forminit] Forminit recusou:', data);
-      return {
-        ok: false,
-        error: data.error || data.message || 'O Forminit recusou o envio.',
-        data
-      };
+      return { ok: false, error: data.error || data.message || 'O Forminit recusou o envio.', data };
     }
 
-    debugLog('Envio bem-sucedido', data);
     return { ok: true, data };
 
   } catch (err) {
     clearTimeout(timeoutId);
-
     if (err && err.name === 'AbortError') {
       return { ok: false, error: 'O envio demorou mais de 30 segundos. Tente novamente.' };
     }
-
     console.error('[FGP][forminit] Erro de rede:', err);
-    return {
-      ok: false,
-      error: 'Não foi possível conectar ao serviço de envio. Verifique sua conexão.'
-    };
-
+    return { ok: false, error: 'Não foi possível conectar ao serviço de envio.' };
   } finally {
     activeSubmissions = Math.max(0, activeSubmissions - 1);
   }
@@ -311,7 +304,7 @@ export async function submitRequest(payload, file = null) {
     origem: 'requestModal'
   };
 
-  return postToForminit(fields, file || data.attachment || null);
+  return postToForminit(fields, files || []););
 }
 
 /* ============================================================
@@ -323,7 +316,7 @@ export async function submitRequest(payload, file = null) {
      - `nome_empresa`     = company_name (PJ) — vazio para PF
    ============================================================ */
 
-export async function submitJourney(payload, file = null) {
+export async function submitJourney(payload, files = null) {
   const data = payload || {};
 
   if (!data.client_type) return { ok: false, error: 'Tipo de solicitante não informado.' };
