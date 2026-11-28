@@ -1176,52 +1176,120 @@ function bindPhoneInputs() {
    11. UPLOAD
    ============================================================ */
 
-function setupFileUpload() {
-  const area = $id('journeyUploadArea');
-  const input = $id('journeyFileInput');
-  const preview = $id('journeyUploadPreview');
-  const img = $id('journeyPreviewImg');
-  const name = $id('journeyPreviewFilename');
-  const size = $id('journeyPreviewFilesize');
-  const remove = $id('journeyRemoveFileBtn');
-  const err = $id('journeyFileError');
-  if (!area || !input) return;
+/* ============================================================
+   UPLOAD — MÚLTIPLOS ARQUIVOS
+   ============================================================ */
 
-  area.addEventListener('click', () => input.click());
+function getFileIcon(mime) {
+  if (!mime) return 'fa-file';
+  if (mime.startsWith('image/')) return 'fa-file-image';
+  return 'fa-file';
+}
 
-  input.addEventListener('change', () => {
-    const f = input.files && input.files[0];
-    if (!f) return;
-    const check = validateFile(f);
-    if (!check.ok) {
-      if (err) { err.textContent = check.error; err.classList.add('visible'); }
-      input.value = '';
-      JourneyState.file = null;
-      preview?.classList.remove('visible');
-      return;
-    }
-    JourneyState.file = f;
-    if (err) err.classList.remove('visible');
-    if (preview && img && name && size) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        img.src = e.target.result;
-        name.textContent = f.name;
-        size.textContent = formatFileSize(f.size);
-        preview.classList.add('visible');
-      };
-      reader.readAsDataURL(f);
-    }
-  });
+function renderFilesList() {
+  const list = $id('journeyFilesList');
+  if (!list) return;
 
-  remove?.addEventListener('click', () => {
-    JourneyState.file = null;
-    input.value = '';
-    if (img) img.src = '';
-    preview?.classList.remove('visible');
+  const files = JourneyState.files || [];
+  list.classList.toggle('has-files', files.length > 0);
+
+  list.innerHTML = files.map((f, idx) => `
+    <li class="journey-file-item" data-index="${idx}">
+      <div class="journey-file-icon">
+        <i class="fas ${getFileIcon(f.type)}"></i>
+      </div>
+      <div class="journey-file-info">
+        <span class="journey-file-name">${escapeHtml(f.name)}</span>
+        <span class="journey-file-size">${formatFileSize(f.size)}</span>
+      </div>
+      <button
+        type="button"
+        class="journey-file-remove"
+        data-index="${idx}"
+        aria-label="Remover ${escapeHtml(f.name)}"
+      >
+        <i class="fas fa-xmark"></i>
+      </button>
+    </li>
+  `).join('');
+
+  // Bind dos botões de remoção
+  list.querySelectorAll('.journey-file-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.index);
+      if (!Number.isInteger(i)) return;
+      JourneyState.files.splice(i, 1);
+      renderFilesList();
+      debouncedSaveDraft();
+    });
   });
 }
 
+function showFileError(msg) {
+  const err = $id('journeyFileError');
+  if (!err) return;
+  if (msg) {
+    err.textContent = msg;
+    err.classList.add('visible');
+  } else {
+    err.textContent = '';
+    err.classList.remove('visible');
+  }
+}
+
+function setupFilesUpload() {
+  const area = $id('journeyUploadArea');
+  const input = $id('journeyFileInput');
+  if (!area || !input) return;
+
+  // Clique na área → abre o seletor
+  area.addEventListener('click', () => input.click());
+  area.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      input.click();
+    }
+  });
+
+  // Drag & drop (bônus de UX)
+  area.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    area.classList.add('dragging');
+  });
+  area.addEventListener('dragleave', () => area.classList.remove('dragging'));
+  area.addEventListener('drop', (e) => {
+    e.preventDefault();
+    area.classList.remove('dragging');
+    handleSelectedFiles(e.dataTransfer.files);
+  });
+
+  // Input file change
+  input.addEventListener('change', () => {
+    handleSelectedFiles(input.files);
+    input.value = ''; // permite selecionar o mesmo arquivo de novo
+  });
+}
+
+function handleSelectedFiles(fileList) {
+  if (!fileList || fileList.length === 0) return;
+
+  const incoming = Array.from(fileList);
+
+  // Junta com os já anexados e valida
+  const combined = [...(JourneyState.files || []), ...incoming];
+  const { accepted, errors } = validateFilesArray(combined);
+
+  JourneyState.files = accepted;
+  renderFilesList();
+
+  if (errors.length > 0) {
+    showFileError(errors.join(' '));
+  } else {
+    showFileError('');
+  }
+
+  debouncedSaveDraft();
+}
 /* ============================================================
    12. PAYLOAD E ENVIO
    ============================================================ */
