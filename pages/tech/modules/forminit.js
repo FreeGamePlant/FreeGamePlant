@@ -3,15 +3,19 @@
    Integração com o Forminit: envio de solicitações legadas
    (requestModal) e da nova jornada guiada (journeyModal, 13 etapas).
 
+   CORREÇÕES v4:
+   - Removida colisão de `nome_solicitante` e `responsavel` no
+     mesmo bloco `fi-sender-fullName` (o segundo sobrescrevia
+     o primeiro com vazio).
+   - `responsavel` agora vai para um bloco de texto próprio.
+   - Adicionado DEBUG_FORMS para inspecionar o payload.
+   - Adicionado log de erros detalhado do Forminit.
+
    EXPORTA:
    - submitRequest(payload, file)   → envio legado (requestModal)
    - submitJourney(payload, file)   → novo assistente (13 etapas)
    - submit                         → alias de submitJourney
    - default                        → alias de submitJourney
-
-   CONTRATO:
-   Todas as funções retornam Promise<{ ok: boolean, error?: string, data?: any }>.
-   Nunca lançam para o chamador — o erro é encapsulado em { ok: false }.
    ============================================================ */
 
 import {
@@ -23,34 +27,35 @@ import {
 } from './utils.js';
 
 /* ============================================================
-   1. CONFIGURAÇÃO DO FORMINIT
+   0. DEBUG
    ------------------------------------------------------------
-   O endpoint é derivado automaticamente do form ID para evitar
-   mismatch. Se o seu formulário usa um domínio customizado
-   (ex.: https://forms.suaempresa.com/f/xyz), sobrescreva
-   FORMINIT_ENDPOINT manualmente.
+   Ative temporariamente para inspecionar o payload no console.
+   Lembre de voltar para false antes de publicar.
+   ============================================================ */
+
+const DEBUG_FORMS = true; // ← mude para false após validar
+
+function debugLog(label, data) {
+  if (!DEBUG_FORMS) return;
+  console.log(
+    `%c[FGP][forminit] ${label}`,
+    'background:#06b6d4;color:#0a0e17;padding:2px 6px;border-radius:4px;font-weight:700;',
+    data
+  );
+}
+
+/* ============================================================
+   1. CONFIGURAÇÃO DO FORMINIT
    ============================================================ */
 
 const FORMINIT_FORM_ID = 'l6ts8syb4td';
 const FORMINIT_ENDPOINT = `https://forminit.com/f/${FORMINIT_FORM_ID}`;
-
-/**
- * Timeout máximo por requisição (ms). Se o Forminit não responder
- * nesse intervalo, abortamos e retornamos { ok: false }.
- */
 const REQUEST_TIMEOUT_MS = 30_000;
 
 /* ============================================================
    2. HELPERS LOCAIS
    ============================================================ */
 
-/**
- * Normaliza qualquer valor para string segura de envio.
- * - null/undefined → ''
- * - arrays → string separada por vírgula
- * - objetos → JSON
- * - booleanos → 'true'/'false'
- */
 function toFieldValue(v) {
   if (v == null) return '';
   if (Array.isArray(v)) return v.join(', ');
@@ -59,10 +64,6 @@ function toFieldValue(v) {
   return String(v);
 }
 
-/**
- * Mensagens de erro conhecidas do Forminit (para fallback
- * quando o servidor não retorna JSON estruturado).
- */
 const HTTP_ERROR_HINTS = {
   400: 'Os dados enviados não foram aceitos pelo formulário. Verifique se todos os campos obrigatórios estão configurados no painel.',
   401: 'Formulário não autorizado. Verifique se ele está público no painel do Forminit.',
@@ -77,20 +78,15 @@ const HTTP_ERROR_HINTS = {
 };
 
 /* ============================================================
-   2.1. MAPA DE CAMPOS → NOMES FORMINIT
+   2.1. MAPA DE CAMPOS → NOMES FORMINIT (CORRIGIDO)
    ------------------------------------------------------------
-   Regra do Forminit:
-     - Sender block (dados do remetente): fi-sender-{propriedade}
-     - Field block (demais campos):        fi-{tipo}-{nome}
-
-   Tipos de field block disponíveis:
-     text, number, email, phone, url, date, rating,
-     select, radio, checkbox, file, country
-
-   O telefone DEVE estar em formato E.164 para o tipo `phone`
-   (ex.: +5511987654321), então o mapeamento usa `fi-sender-phone`
-   apenas se o número já estiver normalizado. Caso contrário,
-   enviamos como `fi-text-telefone` para não quebrar a validação.
+   ⚠️ CORREÇÃO CRÍTICA:
+     - `nome_solicitante` → fi-sender-fullName  (única fonte)
+     - `responsavel`      → fi-text-responsavel (não colide mais)
+     - `nome_empresa`     → fi-sender-company
+     - `email`            → fi-sender-email
+     - `telefone`         → fi-text-telefone (formatado)
+                            + fi-sender-phone (E.164, opcional)
    ============================================================ */
 
 const FIELD_MAP = {
@@ -98,14 +94,15 @@ const FIELD_MAP = {
   email:                    'fi-sender-email',
   nome_solicitante:         'fi-sender-fullName',
   nome_empresa:             'fi-sender-company',
-  responsavel:              'fi-sender-fullName', // fallback se nome_solicitante vazio
-  telefone:                 'fi-text-telefone',   // texto livre: "+55 (11) 98765-4321"
-  telefone_pais:            'fi-text-telefone_pais',
-  telefone_nacional:        'fi-text-telefone_nacional',
 
-  /* ---------- Field blocks (texto genérico) ---------- */
+  /* ---------- Blocos de texto próprios ---------- */
+  // NÃO usar fi-sender-fullName para responsavel — colide com nome_solicitante
+  responsavel:              'fi-text-responsavel',
   tipo_solicitante:         'fi-text-tipo_solicitante',
   segmento:                 'fi-text-segmento',
+  telefone:                 'fi-text-telefone',
+  telefone_pais:            'fi-text-telefone_pais',
+  telefone_nacional:        'fi-text-telefone_nacional',
 
   /* Catálogo */
   categoria_id:             'fi-text-categoria_id',
@@ -123,7 +120,7 @@ const FIELD_MAP = {
   publico_alvo:             'fi-text-publico_alvo',
   acao_esperada:            'fi-text-acao_esperada',
 
-  /* Requisitos (JSON) */
+  /* Requisitos */
   requisitos_json:          'fi-text-requisitos_json',
 
   /* Identidade visual */
@@ -152,7 +149,7 @@ const FIELD_MAP = {
   manutencao:               'fi-text-manutencao',
   observacoes_comerciais:   'fi-text-observacoes_comerciais',
 
-  /* Legado (requestModal) */
+  /* Legado */
   titulo:                   'fi-text-titulo',
   descricao_inicial:        'fi-text-descricao_inicial',
   tipo_pedido:              'fi-text-tipo_pedido',
@@ -165,11 +162,6 @@ const FIELD_MAP = {
   submetido_em:             'fi-text-submetido_em'
 };
 
-/**
- * Traduz o objeto `fields` (nomes internos) para os nomes
- * aceitos pelo Forminit (`fi-*`).
- * Campos sem mapeamento explícito caem no fallback `fi-text-{key}`.
- */
 function mapFieldsToForminit(fields) {
   const mapped = {};
   Object.entries(fields).forEach(([key, value]) => {
@@ -180,13 +172,12 @@ function mapFieldsToForminit(fields) {
 }
 
 /* ============================================================
-   3. ENVIO BASE (multipart/form-data + timeout)
+   3. ENVIO BASE
    ============================================================ */
 
 let activeSubmissions = 0;
 
 async function postToForminit(fields, file) {
-  // Defesa contra envios duplicados (o assistant.js/modals.js também bloqueiam)
   if (activeSubmissions > 0) {
     return { ok: false, error: 'Já existe um envio em andamento. Aguarde a conclusão.' };
   }
@@ -196,7 +187,6 @@ async function postToForminit(fields, file) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    // Validação do arquivo antes de montar o FormData
     if (file) {
       const check = validateFile(file);
       if (!check.ok) {
@@ -204,23 +194,35 @@ async function postToForminit(fields, file) {
       }
     }
 
-    // ---- Mapeia os campos para os nomes exigidos pelo Forminit ----
+    // ---- Mapeia campos ----
     const mappedFields = mapFieldsToForminit(fields);
+
+    // ---- DEBUG: mostra o que vai ser enviado ----
+    debugLog('Campos brutos (entrada):', fields);
+    debugLog('Campos mapeados (saída para Forminit):', mappedFields);
 
     const formData = new FormData();
     Object.entries(mappedFields).forEach(([name, value]) => {
+      // Não envia campos vazios (evita "Full Name: (empty)")
+      if (value === '' || value == null) return;
       formData.append(name, value);
     });
 
-    // Metadados úteis (o painel pode ignorar se não houver blocos)
     formData.append('_form_id', FORMINIT_FORM_ID);
     formData.append('_submitted_at', new Date().toISOString());
     formData.append('_source', 'fgp-tech');
 
     if (file) {
-      // O nome do bloco de arquivo também precisa do prefixo `fi-file-`.
-      // Ajuste o sufixo (`attachment`) para o nome configurado no painel.
       formData.append('fi-file-attachment', file, file.name);
+    }
+
+    // ---- DEBUG: mostra o FormData final ----
+    if (DEBUG_FORMS) {
+      const payload = {};
+      for (const [key, value] of formData.entries()) {
+        payload[key] = value instanceof File ? `<File: ${value.name}>` : value;
+      }
+      debugLog('Payload final (FormData → JSON):', payload);
     }
 
     const response = await fetch(FORMINIT_ENDPOINT, {
@@ -228,60 +230,50 @@ async function postToForminit(fields, file) {
       body: formData,
       headers: { 'Accept': 'application/json' },
       signal: controller.signal
-      // NÃO definir Content-Type: o browser preenche o boundary.
     });
 
     clearTimeout(timeoutId);
 
-    // ---- Erros HTTP ----
     if (!response.ok) {
       let serverMessage = '';
+      let serverData = null;
       try {
-        const data = await response.json();
-        serverMessage = data?.error || data?.message || '';
-      } catch (_) {
-        // Resposta sem JSON — ignora
-      }
+        serverData = await response.json();
+        serverMessage = serverData?.error || serverData?.message || '';
+      } catch (_) {}
+
+      console.error('[FGP][forminit] Erro HTTP', response.status, serverData);
 
       const hint = HTTP_ERROR_HINTS[response.status] || `Falha no envio (HTTP ${response.status}).`;
-      return {
-        ok: false,
-        error: serverMessage || hint
-      };
+      return { ok: false, error: serverMessage || hint, data: serverData };
     }
 
-    // ---- Sucesso (200/201/202/204) ----
     let data = null;
-    try {
-      data = await response.json();
-    } catch (_) {
-      data = null;
-    }
+    try { data = await response.json(); } catch (_) { data = null; }
 
-    // Alguns endpoints retornam 200 com { success: false }
     if (data && data.success === false) {
+      console.error('[FGP][forminit] Forminit recusou:', data);
       return {
         ok: false,
-        error: data.error || data.message || 'O Forminit recusou o envio.'
+        error: data.error || data.message || 'O Forminit recusou o envio.',
+        data
       };
     }
 
+    debugLog('Envio bem-sucedido', data);
     return { ok: true, data };
 
   } catch (err) {
     clearTimeout(timeoutId);
 
     if (err && err.name === 'AbortError') {
-      return {
-        ok: false,
-        error: 'O envio demorou mais de 30 segundos. Verifique sua conexão e tente novamente.'
-      };
+      return { ok: false, error: 'O envio demorou mais de 30 segundos. Tente novamente.' };
     }
 
     console.error('[FGP][forminit] Erro de rede:', err);
     return {
       ok: false,
-      error: 'Não foi possível conectar ao serviço de envio. Verifique sua conexão e tente novamente.'
+      error: 'Não foi possível conectar ao serviço de envio. Verifique sua conexão.'
     };
 
   } finally {
@@ -291,25 +283,11 @@ async function postToForminit(fields, file) {
 
 /* ============================================================
    4. ENVIO LEGADO — requestModal
-   ------------------------------------------------------------
-   Campos esperados pelo painel (todos opcionais exceto os 2
-   obrigatórios marcados com *):
-     * titulo
-     * descricao_projeto
-       descricao_inicial
-       tipo_pedido
-       pagamento_producao
-       parcelas
-       dia_vencimento
-       manutencao
-       origem
-       fi-file-attachment (arquivo)
    ============================================================ */
 
 export async function submitRequest(payload, file = null) {
   const data = payload || {};
 
-  // ---- Validações (mesmas do modals.js, defesa em profundidade) ----
   if (!data.title || !String(data.title).trim()) {
     return { ok: false, error: 'Informe o título do pedido.' };
   }
@@ -317,12 +295,8 @@ export async function submitRequest(payload, file = null) {
     return { ok: false, error: 'Informe a descrição do projeto.' };
   }
   if (data.productionPayment === 'Parcelado') {
-    if (!data.installmentCount) {
-      return { ok: false, error: 'Selecione a quantidade de parcelas.' };
-    }
-    if (!data.dueDay) {
-      return { ok: false, error: 'Selecione o dia de vencimento.' };
-    }
+    if (!data.installmentCount) return { ok: false, error: 'Selecione a quantidade de parcelas.' };
+    if (!data.dueDay) return { ok: false, error: 'Selecione o dia de vencimento.' };
   }
 
   const fields = {
@@ -337,42 +311,22 @@ export async function submitRequest(payload, file = null) {
     origem: 'requestModal'
   };
 
-  const selectedFile = file || data.attachment || null;
-  return postToForminit(fields, selectedFile);
+  return postToForminit(fields, file || data.attachment || null);
 }
 
 /* ============================================================
-   5. ENVIO DA JORNADA — journeyModal (13 etapas)
+   5. ENVIO DA JORNADA
    ------------------------------------------------------------
-   Recebe o payload de assistant.js#buildForminitPayload e o
-   arquivo opcional. Achata os grupos em campos compreensíveis
-   para o painel Forminit.
-
-   Blocos que PRECISAM existir no painel (nomes após o prefixo):
-     - sender: email, fullName
-     - text: tipo_solicitante, nome_projeto, categoria_id,
-             servico_id, problema, publico_alvo, pagamento_producao
-
-   Blocos opcionais (crie no painel se quiser receber o dado):
-     - text: nome_empresa, responsavel, segmento, categoria, servico,
-             tipo_projeto, contexto, objetivo, resultado_esperado,
-             acao_esperada, requisitos_json, possui_identidade_visual,
-             cores, referencias, evitar, recursos_disponiveis,
-             fgp_deve_produzir, possui_dominio, possui_hospedagem,
-             precisa_integracoes, detalhes_integracoes, tipo_prazo,
-             data_desejada, prioridade, manutencao,
-             observacoes_comerciais, telefone, telefone_pais,
-             telefone_nacional
-     - file: attachment (upload)
+   CORREÇÃO v4:
+     - `nome_solicitante` = client_name (PF) OU contact_name (PJ)
+     - `responsavel`      = contact_name (PJ) — separado
+     - `nome_empresa`     = company_name (PJ) — vazio para PF
    ============================================================ */
 
 export async function submitJourney(payload, file = null) {
   const data = payload || {};
 
-  // ---- Validações essenciais (o assistant.js já valida, defesa extra) ----
-  if (!data.client_type) {
-    return { ok: false, error: 'Tipo de solicitante não informado.' };
-  }
+  if (!data.client_type) return { ok: false, error: 'Tipo de solicitante não informado.' };
   if (!data.client_email || !isValidEmail(data.client_email)) {
     return { ok: false, error: 'E-mail do solicitante inválido.' };
   }
@@ -383,19 +337,24 @@ export async function submitJourney(payload, file = null) {
     return { ok: false, error: 'Categoria ou serviço não informado.' };
   }
 
-  /* ------------------------------------------------------------
-     Objeto `fields` com nomes internos (será mapeado por FIELD_MAP)
-     ------------------------------------------------------------ */
+  // ---- Lógica de nome por tipo de solicitante ----
+  const isCompany = data.client_type === 'company';
+  const nomeSolicitante = isCompany
+    ? (data.contact_name || data.client_name || '')
+    : (data.client_name || '');
+  const responsavel = isCompany ? (data.contact_name || '') : '';
+  const nomeEmpresa = isCompany ? (data.company_name || '') : '';
+
   const fields = {
     /* --- Solicitante --- */
-    tipo_solicitante: data.client_type,                    // 'individual' | 'company'
-    nome_solicitante: data.client_name || data.contact_name || '',
-    nome_empresa: data.company_name || '',
-    responsavel: data.contact_name || '',
+    tipo_solicitante: data.client_type,
+    nome_solicitante: nomeSolicitante,
+    nome_empresa: nomeEmpresa,
+    responsavel: responsavel,
     email: data.client_email,
-    telefone: data.client_phone || '',                     // composto: "+55 (11) 98765-4321"
-    telefone_pais: data.client_phone_country || '',        // "55"
-    telefone_nacional: data.client_phone_national || '',   // "11987654321"
+    telefone: data.client_phone || '',
+    telefone_pais: data.client_phone_country || '',
+    telefone_nacional: data.client_phone_national || '',
     segmento: data.company_segment || '',
 
     /* --- Catálogo --- */
@@ -414,7 +373,7 @@ export async function submitJourney(payload, file = null) {
     publico_alvo: data.target_audience || '',
     acao_esperada: data.audience_action || '',
 
-    /* --- Requisitos (JSON serializado) --- */
+    /* --- Requisitos --- */
     requisitos_json: data.requirements_json || '{}',
 
     /* --- Identidade visual --- */
