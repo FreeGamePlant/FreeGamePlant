@@ -260,6 +260,21 @@ function findSubcategoryById(catId, subId) {
 
 const DRAFT_VERSION = 1;
 
+function saveDraft() {
+  try {
+    const snapshot = { ...JourneyState };
+    // File não é serializável — não pode ir para o localStorage
+    delete snapshot.files;
+    // Guarda apenas um marcador para avisar o usuário depois
+    snapshot._hadFiles = (JourneyState.files || []).length > 0;
+    snapshot._version = DRAFT_VERSION;
+    snapshot._savedAt = Date.now();
+    safeSetJSON(JOURNEY_DRAFT_KEY, snapshot);
+  } catch (err) {
+    console.warn('[FGP][assistant] Falha ao salvar rascunho:', err);
+  }
+}
+
 function hasMeaningfulDraft(draft) {
   if (!draft || draft._version !== DRAFT_VERSION) return false;
   return Boolean(
@@ -272,32 +287,28 @@ function hasMeaningfulDraft(draft) {
   );
 }
 
-function saveDraft() {
-  try {
-    const snapshot = { ...JourneyState };
-    // File não é serializável — dropamos
-    delete snapshot.file;
-    snapshot._version = DRAFT_VERSION;
-    snapshot._savedAt = Date.now();
-    safeSetJSON(JOURNEY_DRAFT_KEY, snapshot);
-  } catch (err) {
-    console.warn('[FGP][assistant] Falha ao salvar rascunho:', err);
-  }
-}
-
 function loadDraft() {
   const draft = safeGetJSON(JOURNEY_DRAFT_KEY, null);
   if (!hasMeaningfulDraft(draft)) return false;
 
   Object.keys(draft).forEach(key => {
-    if (key === '_version' || key === '_savedAt') return;
+    if (key === '_version' || key === '_savedAt' || key === '_hadFiles') return;
     if (key in JourneyState) JourneyState[key] = draft[key];
   });
-  JourneyState.file = null;
 
-  // Garante que campos de telefone existem (compatibilidade)
+  // Arquivos não sobrevivem ao localStorage
+  JourneyState.files = [];
+
+  // Compatibilidade com telefone
   if (!JourneyState.clientPhoneCountry) JourneyState.clientPhoneCountry = '55';
   if (!JourneyState.clientPhoneNational) JourneyState.clientPhoneNational = '';
+
+  // Aviso discreto se havia arquivos no rascunho anterior
+  if (draft._hadFiles) {
+    setTimeout(() => showFileError(
+      'Seu rascunho tinha arquivos anexados, mas eles não foram salvos por segurança. Anexe-os novamente antes de enviar.'
+    ), 400);
+  }
 
   return true;
 }
@@ -1001,7 +1012,10 @@ function renderReview() {
       ['Pagamento', JourneyState.payment],
       ['Manutenção', JourneyState.maintenance],
       ['Observações', JourneyState.commercialObservations]
-    ])
+    ])    
+    renderReviewSection('Anexos', 13, [
+      ['Arquivos', (JourneyState.files || []).map(f => f.name).join(', ')]
+    ]),
   ];
 
   container.innerHTML = sections.join('') + `
@@ -1334,6 +1348,11 @@ function buildForminitPayload() {
     commercial_observations: JourneyState.commercialObservations,
     submitted_at: new Date().toISOString(),
     source: 'fgp-tech-journey'
+    // Anexos — nomes para o resumo (o envio binário vai separado)
+    attachments_names: (JourneyState.files || []).map(f => f.name).join(', '),
+
+    submitted_at: new Date().toISOString(),
+    source: 'fgp-tech-journey'
   };
 }
 
@@ -1360,7 +1379,7 @@ async function handleSubmit() {
     const submitFn = forminit.submitJourney || forminit.submitRequest || forminit.submit || forminit.default;
     if (typeof submitFn !== 'function') throw new Error('Nenhuma função de envio disponível em forminit.js.');
 
-    const result = await submitFn(payload, JourneyState.file || null);
+    const result = await submitFn(payload, JourneyState.files || []);
     if (result && result.ok === false) throw new Error(result.error || 'O envio não foi confirmado.');
 
     if (feedback) {
@@ -1435,7 +1454,7 @@ function resetJourneyState() {
     payment: null,
     maintenance: null,
     commercialObservations: '',
-    file: null
+    files: []
   });
 }
 
@@ -1548,7 +1567,7 @@ function bindEventListeners() {
   }
 
   // Upload
-  setupFileUpload();
+  setupFilesUpload();
 
   // Telefone
   bindPhoneInputs();
