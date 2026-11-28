@@ -1112,37 +1112,51 @@
           <div class="journey-review" id="journeyReviewSummary">
             <!-- Preenchido por JS -->
           </div>
-
-          <!-- Upload de arquivos -->
+          
+          <!-- Upload de arquivos (múltiplos) -->
           <div class="journey-form-group">
-            <label>Imagem de referência <span class="optional">(opcional)</span></label>
-            <div class="journey-upload-area" id="journeyUploadArea">
-              <i class="fas fa-image journey-upload-icon"></i>
-              <p>Clique para selecionar uma imagem</p>
-              <p class="journey-formats">JPEG, PNG ou WebP · máx. 5 MB</p>
+            <label>
+              Anexos <span class="optional">(opcional · até 5 arquivos)</span>
+            </label>
+          
+            <div
+              class="journey-upload-area"
+              id="journeyUploadArea"
+              role="button"
+              tabindex="0"
+              aria-label="Selecionar arquivos para anexar"
+              aria-describedby="journeyUploadHint"
+            >
+              <i class="fas fa-cloud-arrow-up journey-upload-icon" aria-hidden="true"></i>
+              <p>Clique para selecionar arquivos</p>
+              <p class="journey-formats" id="journeyUploadHint">
+                JPEG, PNG ou WebP · máx. 5 MB cada · até 5 arquivos
+              </p>
             </div>
+          
             <input
               type="file"
               id="journeyFileInput"
-              name="journeyAttachment"
+              name="journeyAttachments"
               class="file-input-hidden"
               accept="image/jpeg,image/png,image/webp"
+              multiple
             />
-            <div class="journey-upload-preview" id="journeyUploadPreview">
-              <img id="journeyPreviewImg" src="" alt="Prévia da imagem" />
-              <div class="journey-upload-preview-info">
-                <div class="journey-filename" id="journeyPreviewFilename"></div>
-                <div class="journey-filesize" id="journeyPreviewFilesize"></div>
-              </div>
-              <button type="button" class="btn-remove-file" id="journeyRemoveFileBtn" aria-label="Remover imagem">
-                <i class="fas fa-xmark"></i>
-              </button>
-            </div>
-            <span class="journey-field-error" id="journeyFileError">
-              <i class="fas fa-circle-exclamation"></i> Arquivo inválido.
-            </span>
+          
+            <ul
+              class="journey-files-list"
+              id="journeyFilesList"
+              aria-label="Arquivos anexados"
+              aria-live="polite"
+            ></ul>
+          
+            <span class="journey-field-error" id="journeyFileError"></span>
+          
+            <p class="journey-hint">
+              <i class="fas fa-info-circle"></i>
+              Os arquivos não são salvos no rascunho — se fechar e voltar depois, será necessário anexá-los novamente.
+            </p>
           </div>
-
           <!-- Aviso de despesas externas -->
           <div class="journey-external-notice">
             <i class="fas fa-circle-info"></i>
