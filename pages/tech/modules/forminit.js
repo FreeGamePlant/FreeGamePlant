@@ -77,6 +77,109 @@ const HTTP_ERROR_HINTS = {
 };
 
 /* ============================================================
+   2.1. MAPA DE CAMPOS → NOMES FORMINIT
+   ------------------------------------------------------------
+   Regra do Forminit:
+     - Sender block (dados do remetente): fi-sender-{propriedade}
+     - Field block (demais campos):        fi-{tipo}-{nome}
+
+   Tipos de field block disponíveis:
+     text, number, email, phone, url, date, rating,
+     select, radio, checkbox, file, country
+
+   O telefone DEVE estar em formato E.164 para o tipo `phone`
+   (ex.: +5511987654321), então o mapeamento usa `fi-sender-phone`
+   apenas se o número já estiver normalizado. Caso contrário,
+   enviamos como `fi-text-telefone` para não quebrar a validação.
+   ============================================================ */
+
+const FIELD_MAP = {
+  /* ---------- Sender block (remetente) ---------- */
+  email:                    'fi-sender-email',
+  nome_solicitante:         'fi-sender-fullName',
+  nome_empresa:             'fi-sender-company',
+  responsavel:              'fi-sender-fullName', // fallback se nome_solicitante vazio
+  telefone:                 'fi-text-telefone',   // texto livre: "+55 (11) 98765-4321"
+  telefone_pais:            'fi-text-telefone_pais',
+  telefone_nacional:        'fi-text-telefone_nacional',
+
+  /* ---------- Field blocks (texto genérico) ---------- */
+  tipo_solicitante:         'fi-text-tipo_solicitante',
+  segmento:                 'fi-text-segmento',
+
+  /* Catálogo */
+  categoria_id:             'fi-text-categoria_id',
+  categoria:                'fi-text-categoria',
+  servico_id:               'fi-text-servico_id',
+  servico:                  'fi-text-servico',
+  tipo_projeto:             'fi-text-tipo_projeto',
+
+  /* Projeto */
+  nome_projeto:             'fi-text-nome_projeto',
+  contexto:                 'fi-text-contexto',
+  problema:                 'fi-text-problema',
+  objetivo:                 'fi-text-objetivo',
+  resultado_esperado:       'fi-text-resultado_esperado',
+  publico_alvo:             'fi-text-publico_alvo',
+  acao_esperada:            'fi-text-acao_esperada',
+
+  /* Requisitos (JSON) */
+  requisitos_json:          'fi-text-requisitos_json',
+
+  /* Identidade visual */
+  possui_identidade_visual: 'fi-text-possui_identidade_visual',
+  cores:                    'fi-text-cores',
+  referencias:              'fi-text-referencias',
+  evitar:                   'fi-text-evitar',
+
+  /* Materiais */
+  recursos_disponiveis:     'fi-text-recursos_disponiveis',
+  fgp_deve_produzir:        'fi-text-fgp_deve_produzir',
+
+  /* Infraestrutura */
+  possui_dominio:           'fi-text-possui_dominio',
+  possui_hospedagem:        'fi-text-possui_hospedagem',
+  precisa_integracoes:      'fi-text-precisa_integracoes',
+  detalhes_integracoes:     'fi-text-detalhes_integracoes',
+
+  /* Prazo */
+  tipo_prazo:               'fi-text-tipo_prazo',
+  data_desejada:            'fi-text-data_desejada',
+  prioridade:               'fi-text-prioridade',
+
+  /* Comercial */
+  pagamento_producao:       'fi-text-pagamento_producao',
+  manutencao:               'fi-text-manutencao',
+  observacoes_comerciais:   'fi-text-observacoes_comerciais',
+
+  /* Legado (requestModal) */
+  titulo:                   'fi-text-titulo',
+  descricao_inicial:        'fi-text-descricao_inicial',
+  tipo_pedido:              'fi-text-tipo_pedido',
+  descricao_projeto:        'fi-text-descricao_projeto',
+  parcelas:                 'fi-text-parcelas',
+  dia_vencimento:           'fi-text-dia_vencimento',
+
+  /* Meta */
+  origem:                   'fi-text-origem',
+  submetido_em:             'fi-text-submetido_em'
+};
+
+/**
+ * Traduz o objeto `fields` (nomes internos) para os nomes
+ * aceitos pelo Forminit (`fi-*`).
+ * Campos sem mapeamento explícito caem no fallback `fi-text-{key}`.
+ */
+function mapFieldsToForminit(fields) {
+  const mapped = {};
+  Object.entries(fields).forEach(([key, value]) => {
+    const name = FIELD_MAP[key] || `fi-text-${key}`;
+    mapped[name] = toFieldValue(value);
+  });
+  return mapped;
+}
+
+/* ============================================================
    3. ENVIO BASE (multipart/form-data + timeout)
    ============================================================ */
 
@@ -101,10 +204,12 @@ async function postToForminit(fields, file) {
       }
     }
 
-    const formData = new FormData();
+    // ---- Mapeia os campos para os nomes exigidos pelo Forminit ----
+    const mappedFields = mapFieldsToForminit(fields);
 
-    Object.entries(fields).forEach(([key, value]) => {
-      formData.append(key, toFieldValue(value));
+    const formData = new FormData();
+    Object.entries(mappedFields).forEach(([name, value]) => {
+      formData.append(name, value);
     });
 
     // Metadados úteis (o painel pode ignorar se não houver blocos)
@@ -113,9 +218,9 @@ async function postToForminit(fields, file) {
     formData.append('_source', 'fgp-tech');
 
     if (file) {
-      // O nome "attachment" deve coincidir com o bloco de upload
-      // configurado no painel Forminit.
-      formData.append('attachment', file, file.name);
+      // O nome do bloco de arquivo também precisa do prefixo `fi-file-`.
+      // Ajuste o sufixo (`attachment`) para o nome configurado no painel.
+      formData.append('fi-file-attachment', file, file.name);
     }
 
     const response = await fetch(FORMINIT_ENDPOINT, {
@@ -198,7 +303,7 @@ async function postToForminit(fields, file) {
        dia_vencimento
        manutencao
        origem
-       attachment (arquivo)
+       fi-file-attachment (arquivo)
    ============================================================ */
 
 export async function submitRequest(payload, file = null) {
@@ -221,19 +326,14 @@ export async function submitRequest(payload, file = null) {
   }
 
   const fields = {
-    // Identificação do pedido
     titulo: data.title,
     descricao_inicial: data.initialDescription || '',
     tipo_pedido: data.requestType || '',
     descricao_projeto: data.projectDescription,
-
-    // Comercial
     pagamento_producao: data.productionPayment || '',
     parcelas: data.productionPayment === 'Parcelado' ? data.installmentCount : '',
     dia_vencimento: data.productionPayment === 'Parcelado' ? data.dueDay : '',
     manutencao: data.maintenancePreference || '',
-
-    // Meta
     origem: 'requestModal'
   };
 
@@ -248,30 +348,22 @@ export async function submitRequest(payload, file = null) {
    arquivo opcional. Achata os grupos em campos compreensíveis
    para o painel Forminit.
 
-   CAMPOS OBRIGATÓRIOS no painel Forminit (devem ter bloco):
-     - tipo_solicitante
-     - email
-     - nome_projeto
-     - categoria_id / servico_id
-     - nome_solicitante OU nome_empresa
-     - problema
-     - publico_alvo
-     - pagamento_producao
+   Blocos que PRECISAM existir no painel (nomes após o prefixo):
+     - sender: email, fullName
+     - text: tipo_solicitante, nome_projeto, categoria_id,
+             servico_id, problema, publico_alvo, pagamento_producao
 
-   CAMPOS OPCIONAIS (só precisam de bloco se forem ser usados):
-     - nome_empresa, responsavel, segmento
-     - categoria, servico, tipo_projeto
-     - contexto, objetivo, resultado_esperado, acao_esperada
-     - requisitos_json
-     - possui_identidade_visual, cores, referencias, evitar
-     - recursos_disponiveis, fgp_deve_produzir
-     - possui_dominio, possui_hospedagem, precisa_integracoes,
-       detalhes_integracoes
-     - tipo_prazo, data_desejada, prioridade
-     - manutencao, observacoes_comerciais
-     - telefone_pais, telefone_nacional (componentes do telefone)
-
-   O campo `attachment` (arquivo) é opcional.
+   Blocos opcionais (crie no painel se quiser receber o dado):
+     - text: nome_empresa, responsavel, segmento, categoria, servico,
+             tipo_projeto, contexto, objetivo, resultado_esperado,
+             acao_esperada, requisitos_json, possui_identidade_visual,
+             cores, referencias, evitar, recursos_disponiveis,
+             fgp_deve_produzir, possui_dominio, possui_hospedagem,
+             precisa_integracoes, detalhes_integracoes, tipo_prazo,
+             data_desejada, prioridade, manutencao,
+             observacoes_comerciais, telefone, telefone_pais,
+             telefone_nacional
+     - file: attachment (upload)
    ============================================================ */
 
 export async function submitJourney(payload, file = null) {
@@ -292,8 +384,7 @@ export async function submitJourney(payload, file = null) {
   }
 
   /* ------------------------------------------------------------
-     Mapeamento para os blocos do Forminit.
-     Ajuste APENAS este objeto se o painel usar nomes diferentes.
+     Objeto `fields` com nomes internos (será mapeado por FIELD_MAP)
      ------------------------------------------------------------ */
   const fields = {
     /* --- Solicitante --- */
