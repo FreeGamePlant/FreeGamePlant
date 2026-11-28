@@ -304,7 +304,7 @@ export async function submitRequest(payload, file = null) {
     origem: 'requestModal'
   };
 
-  return postToForminit(fields, files || []););
+    return postToForminit(fields, file || data.attachment || null);
 }
 
 /* ============================================================
