@@ -1012,10 +1012,10 @@ function renderReview() {
       ['Pagamento', JourneyState.payment],
       ['Manutenção', JourneyState.maintenance],
       ['Observações', JourneyState.commercialObservations]
-    ])    
+    ]),                                 // ← vírgula adicionada
     renderReviewSection('Anexos', 13, [
       ['Arquivos', (JourneyState.files || []).map(f => f.name).join(', ')]
-    ]),
+    ])
   ];
 
   container.innerHTML = sections.join('') + `
@@ -1307,7 +1307,6 @@ function handleSelectedFiles(fileList) {
 /* ============================================================
    12. PAYLOAD E ENVIO
    ============================================================ */
-
 function buildForminitPayload() {
   return {
     client_type: JourneyState.clientType,
@@ -1346,11 +1345,7 @@ function buildForminitPayload() {
     payment: JourneyState.payment,
     maintenance: JourneyState.maintenance,
     commercial_observations: JourneyState.commercialObservations,
-    submitted_at: new Date().toISOString(),
-    source: 'fgp-tech-journey'
-    // Anexos — nomes para o resumo (o envio binário vai separado)
     attachments_names: (JourneyState.files || []).map(f => f.name).join(', '),
-
     submitted_at: new Date().toISOString(),
     source: 'fgp-tech-journey'
   };
