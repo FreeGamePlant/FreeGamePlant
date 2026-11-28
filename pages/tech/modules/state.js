@@ -531,7 +531,7 @@ export const JourneyState = {
   commercialObservations: '',
 
   // Etapa 13: Arquivo
-  files: null
+  files: []
 };
 
 export const dom = {
