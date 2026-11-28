@@ -21,7 +21,8 @@ import {
   safeGetJSON,
   safeSetJSON,
   safeRemove,
-  debounce
+  debounce,
+  validateFilesArray
 } from './utils.js';
 
 /* ============================================================
