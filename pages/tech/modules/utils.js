@@ -297,3 +297,48 @@ export function validateFile(file) {
   }
   return { ok: true };
 }
+
+/* ============================================================
+   6. MÚLTIPLOS ARQUIVOS — validação agregada
+   ============================================================ */
+
+export const MAX_FILES_PER_SUBMISSION = 5;
+export const MAX_TOTAL_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
+/**
+ * Valida um array de File contra as regras:
+ * - cada arquivo: MIME permitido + tamanho <= MAX_FILE_SIZE
+ * - total de arquivos: <= MAX_FILES_PER_SUBMISSION
+ * - tamanho somado: <= MAX_TOTAL_FILE_SIZE
+ *
+ * @param {File[]} files
+ * @returns {{ accepted: File[], errors: string[] }}
+ */
+export function validateFilesArray(files) {
+  const list = Array.isArray(files) ? files : [];
+  const accepted = [];
+  const errors = [];
+  let totalSize = 0;
+
+  if (list.length > MAX_FILES_PER_SUBMISSION) {
+    errors.push(`Máximo de ${MAX_FILES_PER_SUBMISSION} arquivos por solicitação.`);
+  }
+
+  for (const f of list) {
+    if (accepted.length >= MAX_FILES_PER_SUBMISSION) break;
+
+    const check = validateFile(f);
+    if (!check.ok) {
+      errors.push(`${f.name}: ${check.error}`);
+      continue;
+    }
+    if (totalSize + f.size > MAX_TOTAL_FILE_SIZE) {
+      errors.push(`Limite total de 20 MB excedido. ${f.name} não foi incluído.`);
+      break;
+    }
+    totalSize += f.size;
+    accepted.push(f);
+  }
+
+  return { accepted, errors };
+}
