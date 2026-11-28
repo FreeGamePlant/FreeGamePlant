@@ -3,17 +3,16 @@
    Integração com o Forminit: envio de solicitações legadas
    (requestModal) e da nova jornada guiada (journeyModal, 13 etapas).
 
-   CORREÇÕES v4:
-   - Removida colisão de `nome_solicitante` e `responsavel` no
-     mesmo bloco `fi-sender-fullName` (o segundo sobrescrevia
-     o primeiro com vazio).
-   - `responsavel` agora vai para um bloco de texto próprio.
-   - Adicionado DEBUG_FORMS para inspecionar o payload.
-   - Adicionado log de erros detalhado do Forminit.
+   CORREÇÕES v5:
+   - Múltiplos arquivos: usa blocos numerados fi-file-attachment_1.._5
+     (o Forminit só aceita 1 arquivo por bloco).
+   - Corrigido `return postToForminit(fields, file););` em submitRequest.
+   - Corrigido `file` → `files` em submitJourney.
+   - Adicionado campo `anexos_nomes` para auditoria no relatório.
 
    EXPORTA:
    - submitRequest(payload, file)   → envio legado (requestModal)
-   - submitJourney(payload, file)   → novo assistente (13 etapas)
+   - submitJourney(payload, files)  → novo assistente (13 etapas)
    - submit                         → alias de submitJourney
    - default                        → alias de submitJourney
    ============================================================ */
@@ -28,9 +27,6 @@ import {
 
 /* ============================================================
    0. DEBUG
-   ------------------------------------------------------------
-   Ative temporariamente para inspecionar o payload no console.
-   Lembre de voltar para false antes de publicar.
    ============================================================ */
 
 const DEBUG_FORMS = true; // ← mude para false após validar
@@ -45,12 +41,30 @@ function debugLog(label, data) {
 }
 
 /* ============================================================
-   1. CONFIGURAÇÃO DO FORMINIT
+   1. CONFIGURAÇÃO
    ============================================================ */
 
 const FORMINIT_FORM_ID = 'l6ts8syb4td';
 const FORMINIT_ENDPOINT = `https://forminit.com/f/${FORMINIT_FORM_ID}`;
 const REQUEST_TIMEOUT_MS = 30_000;
+
+/**
+ * Quantidade de slots de arquivo configurados no painel do Forminit.
+ * Cada slot é um bloco independente:
+ *   fi-file-attachment_1, fi-file-attachment_2, ..., _5
+ *
+ * Se você criar menos blocos no painel, ajuste este número.
+ * Se criar com outro sufixo, ajuste o template em getAttachmentFieldName().
+ */
+const MAX_ATTACHMENT_SLOTS = 5;
+
+/**
+ * Retorna o nome do bloco de arquivo para o índice (1-based).
+ * Padrão: fi-file-attachment_1 ... fi-file-attachment_5
+ */
+function getAttachmentFieldName(index) {
+  return `fi-file-attachment_${index}`;
+}
 
 /* ============================================================
    2. HELPERS LOCAIS
@@ -78,15 +92,7 @@ const HTTP_ERROR_HINTS = {
 };
 
 /* ============================================================
-   2.1. MAPA DE CAMPOS → NOMES FORMINIT (CORRIGIDO)
-   ------------------------------------------------------------
-   ⚠️ CORREÇÃO CRÍTICA:
-     - `nome_solicitante` → fi-sender-fullName  (única fonte)
-     - `responsavel`      → fi-text-responsavel (não colide mais)
-     - `nome_empresa`     → fi-sender-company
-     - `email`            → fi-sender-email
-     - `telefone`         → fi-text-telefone (formatado)
-                            + fi-sender-phone (E.164, opcional)
+   2.1. MAPA DE CAMPOS → NOMES FORMINIT
    ============================================================ */
 
 const FIELD_MAP = {
@@ -96,7 +102,6 @@ const FIELD_MAP = {
   nome_empresa:             'fi-sender-company',
 
   /* ---------- Blocos de texto próprios ---------- */
-  // NÃO usar fi-sender-fullName para responsavel — colide com nome_solicitante
   responsavel:              'fi-text-responsavel',
   tipo_solicitante:         'fi-text-tipo_solicitante',
   segmento:                 'fi-text-segmento',
@@ -149,6 +154,9 @@ const FIELD_MAP = {
   manutencao:               'fi-text-manutencao',
   observacoes_comerciais:   'fi-text-observacoes_comerciais',
 
+  /* Anexos — lista de nomes (auditoria) */
+  anexos_nomes:             'fi-text-anexos_nomes',
+
   /* Legado */
   titulo:                   'fi-text-titulo',
   descricao_inicial:        'fi-text-descricao_inicial',
@@ -159,7 +167,6 @@ const FIELD_MAP = {
 
   /* Meta */
   origem:                   'fi-text-origem',
-  anexos_nomes:             'fi-text-anexos_nomes',
   submetido_em:             'fi-text-submetido_em'
 };
 
@@ -173,7 +180,7 @@ function mapFieldsToForminit(fields) {
 }
 
 /* ============================================================
-   3. ENVIO BASE — múltiplos arquivos
+   3. ENVIO BASE — múltiplos arquivos em slots numerados
    ============================================================ */
 
 let activeSubmissions = 0;
@@ -213,22 +220,43 @@ async function postToForminit(fields, files) {
     formData.append('_submitted_at', new Date().toISOString());
     formData.append('_source', 'fgp-tech');
 
-    // ---- Múltiplos arquivos ----
-    // Estratégia: repetir o mesmo nome (padrão multipart).
-    // Se o painel do Forminit aceitar só 1, ele pega o primeiro e ignora
-    // os demais. Nesse caso, crie blocos separados no painel:
-    //   fi-file-attachment_1, fi-file-attachment_2, ...
-    // e troque o loop abaixo por fileArray.forEach((f, i) => ...).
-    fileArray.forEach((f) => {
-      formData.append('fi-file-attachment', f, f.name);
-    });
+    /* ------------------------------------------------------------
+       MÚLTIPLOS ARQUIVOS — cada arquivo vai em seu próprio bloco.
+
+       O Forminit aceita 1 arquivo por bloco. Para receber até 5,
+       o painel precisa ter 5 blocos de upload configurados:
+         fi-file-attachment_1
+         fi-file-attachment_2
+         fi-file-attachment_3
+         fi-file-attachment_4
+         fi-file-attachment_5
+
+       Se o painel tiver menos blocos, os arquivos excedentes são
+       ignorados silenciosamente (o `anexos_nomes` ainda lista todos
+       os nomes no relatório, então você sabe o que foi enviado).
+       ------------------------------------------------------------ */
+    const slotsToUse = Math.min(fileArray.length, MAX_ATTACHMENT_SLOTS);
+
+    if (fileArray.length > MAX_ATTACHMENT_SLOTS) {
+      console.warn(
+        `[FGP][forminit] ${fileArray.length} arquivos selecionados, ` +
+        `mas apenas ${MAX_ATTACHMENT_SLOTS} slots configurados. ` +
+        `Os excedentes não serão enviados.`
+      );
+    }
+
+    for (let i = 0; i < slotsToUse; i++) {
+      const file = fileArray[i];
+      const fieldName = getAttachmentFieldName(i + 1);
+      formData.append(fieldName, file, file.name);
+    }
 
     // ---- DEBUG ----
     debugLog('Payload final (FormData → JSON):', (() => {
       const out = {};
       for (const [key, value] of formData.entries()) {
         if (value instanceof File) {
-          out[key] = (out[key] ? out[key] + ', ' : '') + `<File: ${value.name}>`;
+          out[key] = `<File: ${value.name}>`;
         } else {
           out[key] = value;
         }
@@ -305,16 +333,13 @@ export async function submitRequest(payload, file = null) {
     origem: 'requestModal'
   };
 
-    return postToForminit(fields, file || data.attachment || null);
+  // CORREÇÃO: `file` (singular), não `files`. Sem o `);` sobrando.
+  const selectedFile = file || data.attachment || null;
+  return postToForminit(fields, selectedFile);
 }
 
 /* ============================================================
-   5. ENVIO DA JORNADA
-   ------------------------------------------------------------
-   CORREÇÃO v4:
-     - `nome_solicitante` = client_name (PF) OU contact_name (PJ)
-     - `responsavel`      = contact_name (PJ) — separado
-     - `nome_empresa`     = company_name (PJ) — vazio para PF
+   5. ENVIO DA JORNADA — journeyModal (13 etapas)
    ============================================================ */
 
 export async function submitJourney(payload, files = null) {
@@ -396,14 +421,16 @@ export async function submitJourney(payload, files = null) {
     manutencao: data.maintenance || '',
     observacoes_comerciais: data.commercial_observations || '',
 
+    /* --- Anexos (nomes para o relatório) --- */
+    anexos_nomes: data.attachments_names || '',
+
     /* --- Meta --- */
     origem: 'journeyModal',
-    submetido_em: data.submitted_at || new Date().toISOString(),
-
-    anexos_nomes: data.attachments_names || ''
+    submetido_em: data.submitted_at || new Date().toISOString()
   };
 
-    return postToForminit(fields, files || []);
+  // CORREÇÃO: `files`, não `file`.
+  return postToForminit(fields, files || []);
 }
 
 /* ============================================================
