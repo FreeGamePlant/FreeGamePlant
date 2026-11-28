@@ -400,7 +400,7 @@ export async function submitJourney(payload, files = null) {
     submetido_em: data.submitted_at || new Date().toISOString()
   };
 
-  return postToForminit(fields, file);
+    return postToForminit(fields, files || []);
 }
 
 /* ============================================================
