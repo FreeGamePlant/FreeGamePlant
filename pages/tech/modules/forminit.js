@@ -159,6 +159,7 @@ const FIELD_MAP = {
 
   /* Meta */
   origem:                   'fi-text-origem',
+  anexos_nomes:             'fi-text-anexos_nomes',
   submetido_em:             'fi-text-submetido_em'
 };
 
@@ -397,7 +398,9 @@ export async function submitJourney(payload, files = null) {
 
     /* --- Meta --- */
     origem: 'journeyModal',
-    submetido_em: data.submitted_at || new Date().toISOString()
+    submetido_em: data.submitted_at || new Date().toISOString(),
+
+    anexos_nomes: data.attachments_names || ''
   };
 
     return postToForminit(fields, files || []);
