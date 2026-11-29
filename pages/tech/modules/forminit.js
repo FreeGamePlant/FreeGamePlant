@@ -22,7 +22,8 @@ import {
   formatFileSize,
   isValidEmail,
   MAX_FILE_SIZE,
-  ACCEPTED_FILE_MIME
+  ACCEPTED_FILE_MIME,
+  MAX_FILES_PER_SUBMISSION
 } from './utils.js';
 
 /* ============================================================
@@ -56,7 +57,7 @@ const REQUEST_TIMEOUT_MS = 30_000;
  * Se você criar menos blocos no painel, ajuste este número.
  * Se criar com outro sufixo, ajuste o template em getAttachmentFieldName().
  */
-const MAX_ATTACHMENT_SLOTS = 5;
+const MAX_ATTACHMENT_SLOTS = MAX_FILES_PER_SUBMISSION;
 
 /**
  * Retorna o nome do bloco de arquivo para o índice (1-based).
