@@ -59,7 +59,7 @@ function bindJourneyTriggers() {
 
 /* ============================================================
    3. Fechar jornada com clique fora e tecla ESC
-   ============================================================ */
+   ============================================================
 
 function bindJourneyOverlayDismiss() {
   const modal = $('journeyModal');
@@ -88,7 +88,7 @@ function bindJourneyOverlayDismiss() {
     document.body.classList.remove('modal-open');
   });
 }
-
+*/
 /* ============================================================
    4. Reveal on scroll (animações suaves das seções)
    ============================================================ */
@@ -180,7 +180,7 @@ function boot() {
 
   // Eventos que dependem de múltiplos módulos
   bindJourneyTriggers();
-  bindJourneyOverlayDismiss();
+  //bindJourneyOverlayDismiss();
 
   // Melhorias de UI
   initReveal();
