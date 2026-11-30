@@ -1785,12 +1785,14 @@ function resetJourneyState() {
 export function openJourney(opts = {}) {
   const { category, subcategory, reset = false } = opts;
 
+  let loaded = false;
+
   if (reset) {
     resetJourneyState();
     clearDraft();
     showDraftBanner(false);
   } else {
-    const loaded = loadDraft();
+    loaded = loadDraft();
     showDraftBanner(loaded);
   }
 
@@ -1798,9 +1800,20 @@ export function openJourney(opts = {}) {
     JourneyState.category = category;
     if (subcategory) JourneyState.subcategory = subcategory;
   }
-
-  JourneyState.step = 0;
-  currentSteps = buildActiveSteps();
+   
+   currentSteps = buildActiveSteps();
+   
+   if (loaded) {
+     JourneyState.step = Math.max(
+       0,
+       Math.min(
+         Number(JourneyState.step) || 0,
+         currentSteps.length - 1
+       )
+     );
+   } else {
+     JourneyState.step = 0;
+   }
 
   const modal = $id('journeyModal');
   if (!modal) return;
