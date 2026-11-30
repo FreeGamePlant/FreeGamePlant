@@ -49,7 +49,7 @@ function bindJourneyTriggers() {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       openJourney({
-        reset: el.dataset.reset !== 'false',
+        reset: el.dataset.reset === 'true',
         category: el.dataset.category || undefined,
         subcategory: el.dataset.subcategory || undefined
       });
