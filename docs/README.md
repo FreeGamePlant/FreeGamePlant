@@ -8,6 +8,13 @@ Este diretório reúne informações técnicas, arquiteturais e estruturais sobr
 
 A documentação está dividida em diretórios, cada um dedicado a um setor específico.
 
+### FGP Website
+
+Documentação do site institucional da FGP e de sua página inicial.
+
+- [README.md](website/README.md) — Visão geral do Website.
+- [architecture.md](website/architecture.md) — Arquitetura técnica.
+
 ### FGP Tech
 
 Documentação do setor de tecnologia e serviços da FGP.
@@ -43,3 +50,9 @@ Alterações importantes na arquitetura, funcionalidades, integrações e estrut
 ## 4. Objetivo
 
 Manter uma documentação organizada, compreensível e atualizada, facilitando a manutenção, expansão e compreensão dos projetos da Free Game Plant.
+
+---
+
+**Free Game Plant — FGP**
+
+*Densidade e não Volume.*
