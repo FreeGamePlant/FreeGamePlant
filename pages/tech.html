@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
+  <!-- CSS externo do módulo Tech -->
   <link rel="stylesheet" href="tech/tech.css" />
 </head>
 <body>
@@ -130,6 +131,7 @@
        ============================================================ -->
   <main>
 
+    <!-- ===== HERO ===== -->
     <section class="hero" id="hero">
       <div class="container">
         <div class="hero-inner">
@@ -166,6 +168,7 @@
       </div>
     </section>
 
+    <!-- ===== COMO FUNCIONA ===== -->
     <section class="section" id="como-funciona">
       <div class="container">
         <div class="section-header reveal">
@@ -211,6 +214,7 @@
       </div>
     </section>
 
+    <!-- ===== MODELO COMERCIAL ===== -->
     <section class="section" id="modelo-comercial">
       <div class="container">
         <div class="section-header reveal">
@@ -275,6 +279,7 @@
       </div>
     </section>
 
+    <!-- ===== AVISO DE PRAZO ===== -->
     <section class="section" id="prazos">
       <div class="container">
         <div class="deadline-notice reveal">
@@ -290,8 +295,11 @@
       </div>
     </section>
 
+    <!-- ===== CATEGORIAS (hierárquico) ===== -->
     <section class="section" id="categorias">
       <div class="container">
+
+        <!-- Introdução (Nível 1) -->
         <div class="section-header reveal" id="categoriesIntro">
           <span class="section-eyebrow">Catálogo</span>
           <h2 class="section-title">Explore os serviços da FGP</h2>
@@ -301,13 +309,30 @@
           </p>
         </div>
 
-        <nav id="breadcrumb" class="breadcrumb hidden" aria-label="Localização atual"></nav>
-        <div id="categoriesContainer" class="categories-container"></div>
-        <div id="subcategoriesContainer" class="subcategories-container hidden"></div>
-        <div id="detailsContainer" class="details-container hidden"></div>
+        <!-- Breadcrumb (preenchido por JS) -->
+        <nav id="breadcrumb" class="breadcrumb hidden" aria-label="Localização atual">
+          <!-- Preenchido via JS -->
+        </nav>
+
+        <!-- Nível 1: Categorias principais (preenchido por JS) -->
+        <div id="categoriesContainer" class="categories-container">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Nível 2: Subcategorias (preenchido por JS) -->
+        <div id="subcategoriesContainer" class="subcategories-container hidden">
+          <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Nível 3: Detalhes comerciais (preenchido por JS) -->
+        <div id="detailsContainer" class="details-container hidden">
+          <!-- Preenchido via JS -->
+        </div>
+
       </div>
     </section>
 
+    <!-- ===== CONTATO ===== -->
     <section class="contact-section" id="contato">
       <div class="container">
         <div class="section-header reveal">
@@ -353,7 +378,7 @@
   </main>
 
   <!-- ============================================================
-       MODAL ACESSOS (inalterado)
+       MODAL ACESSOS
        ============================================================ -->
   <div class="modal-overlay" id="accessosModal" role="dialog" aria-modal="true" aria-hidden="true" inert>
     <div class="modal-box">
@@ -396,7 +421,7 @@
   </div>
 
   <!-- ============================================================
-       MODAL DE SOLICITAÇÃO LEGADO (inalterado)
+       MODAL DE SOLICITAÇÃO (fallback legado — preservado)
        ============================================================ -->
   <div class="modal-overlay" id="requestModal" role="dialog" aria-modal="true" aria-hidden="true" inert>
     <div class="modal-box request-modal-box">
@@ -499,16 +524,20 @@
   </div>
 
   <!-- ============================================================
-       MODAL DA JORNADA GUIADA — MICROETAPAS
-       ============================================================
-       Cada etapa tem:
-         - data-step-id  → identificador estável (usado pelo JS)
-         - data-block    → bloco (A-J) para agrupamento visual
-         - data-client-type → quando aplicável (individual/company)
-
-       O container #journeyRequirementsContainer é preenchido
-       dinamicamente pelo assistant.js com N microetapas de
-       requisitos (depende da categoria/serviço escolhido).
+       MODAL DA JORNADA GUIADA (13 ETAPAS)
+       Etapa 1: Identificação do solicitante
+       Etapa 2: Categoria
+       Etapa 3: Subcategoria
+       Etapa 4: Tipo de projeto
+       Etapa 5: Identificação do projeto
+       Etapa 6: Público-alvo
+       Etapa 7: Requisitos detalhados (dinâmico por categoria)
+       Etapa 8: Identidade visual
+       Etapa 9: Conteúdo e recursos
+       Etapa 10: Infraestrutura e integrações
+       Etapa 11: Prazo
+       Etapa 12: Preferências comerciais
+       Etapa 13: Revisão e envio
        ============================================================ -->
   <div class="journey-modal-overlay" id="journeyModal" role="dialog" aria-modal="true" aria-labelledby="journeyTitle" aria-hidden="true" inert>
     <div class="journey-container">
@@ -524,7 +553,7 @@
         </button>
       </div>
 
-      <!-- Banner de rascunho -->
+      <!-- Banner de rascunho retomado (mostrado via JS se houver rascunho) -->
       <div class="journey-draft-banner" id="journeyDraftBanner" role="status" aria-live="polite" style="display:none;">
         <i class="fas fa-clock-rotate-left"></i>
         <span class="journey-draft-text">Retomamos o rascunho da sua solicitação anterior.</span>
@@ -548,23 +577,19 @@
         <div class="journey-progress-bar">
           <div class="journey-progress-fill" id="journeyProgressFill" style="width: 0%;"></div>
         </div>
-        <div class="journey-progress-text" id="journeyProgressText">Etapa 1</div>
+        <div class="journey-progress-text" id="journeyProgressText">Etapa 1 de 13</div>
       </div>
 
-      <!-- Alerta global -->
+      <!-- Alerta global de validação -->
       <div class="journey-alert" id="journeyAlert" role="alert" aria-live="assertive"></div>
 
-      <!-- =====================================================
-           CONTEÚDO DAS MICROETAPAS
-           ===================================================== -->
+      <!-- Conteúdo das etapas -->
       <div class="journey-content" id="journeyContent">
 
-        <!-- =================================================
-             BLOCO A — IDENTIFICAÇÃO DO SOLICITANTE
-             ================================================= -->
-
-        <!-- E1 — Tipo de solicitante -->
-        <div class="journey-step" data-step-id="client-type" data-block="A">
+        <!-- =====================================================
+             ETAPA 1 — Identificação do solicitante
+             ===================================================== -->
+        <div class="journey-step" data-step="1">
           <h2 class="journey-step-title">Quem está solicitando?</h2>
           <p class="journey-step-desc">Selecione o tipo de solicitante para personalizarmos o atendimento.</p>
 
@@ -581,85 +606,26 @@
               <div class="journey-card-desc">Razão social, responsável, e-mail, telefone e segmento.</div>
             </button>
           </div>
-        </div>
 
-        <!-- E2 — Identificação (nome, empresa, responsável, segmento) -->
-        <div class="journey-step" data-step-id="client-identity" data-block="A">
-          <h2 class="journey-step-title">Identificação</h2>
-          <p class="journey-step-desc">Como podemos chamar você?</p>
-
-          <div data-client-type="individual">
+          <!-- Campos condicionais: Pessoa física -->
+          <div class="journey-client-fields" id="journeyIndividualFields" style="display:none;">
             <div class="journey-form-group">
               <label for="journeyClientName">Nome completo <span class="required">*</span></label>
-              <input type="text" id="journeyClientName" class="journey-input" maxlength="120"
-                     placeholder="Seu nome completo" autocomplete="name" />
+              <input type="text" id="journeyClientName" class="journey-input" maxlength="120" placeholder="Seu nome completo" autocomplete="name" />
               <span class="journey-field-error" id="journeyClientNameError">
                 <i class="fas fa-circle-exclamation"></i> Por favor, informe seu nome.
               </span>
             </div>
-          </div>
 
-          <div data-client-type="company">
-            <div class="journey-form-group">
-              <label for="journeyCompanyName">Nome da empresa / organização <span class="required">*</span></label>
-              <input type="text" id="journeyCompanyName" class="journey-input" maxlength="150"
-                     placeholder="Razão social ou nome fantasia" autocomplete="organization" />
-              <span class="journey-field-error" id="journeyCompanyNameError">
-                <i class="fas fa-circle-exclamation"></i> Por favor, informe o nome da empresa.
-              </span>
-            </div>
-
-            <div class="journey-form-group">
-              <label for="journeyContactName">Nome do responsável <span class="required">*</span></label>
-              <input type="text" id="journeyContactName" class="journey-input" maxlength="120"
-                     placeholder="Pessoa de contato" autocomplete="name" />
-              <span class="journey-field-error" id="journeyContactNameError">
-                <i class="fas fa-circle-exclamation"></i> Por favor, informe o nome do responsável.
-              </span>
-            </div>
-
-            <div class="journey-form-group">
-              <label for="journeyCompanySegment">Segmento de atuação <span class="optional">(opcional)</span></label>
-              <input type="text" id="journeyCompanySegment" class="journey-input" maxlength="120"
-                     placeholder="Ex.: tecnologia, saúde, educação..." />
-            </div>
-          </div>
-        </div>
-
-        <!-- E3 — E-mail -->
-        <div class="journey-step" data-step-id="client-email" data-block="A">
-          <h2 class="journey-step-title">Qual é o seu e-mail?</h2>
-          <p class="journey-step-desc">Usaremos este endereço para retornar sobre a solicitação.</p>
-
-          <div data-client-type="individual">
             <div class="journey-form-group">
               <label for="journeyClientEmail">E-mail <span class="required">*</span></label>
-              <input type="email" id="journeyClientEmail" class="journey-input" maxlength="150"
-                     placeholder="seu@email.com" autocomplete="email" />
+              <input type="email" id="journeyClientEmail" class="journey-input" maxlength="150" placeholder="seu@email.com" autocomplete="email" />
               <span class="journey-field-error" id="journeyClientEmailError">
                 <i class="fas fa-circle-exclamation"></i> Por favor, informe um e-mail válido.
               </span>
             </div>
-          </div>
 
-          <div data-client-type="company">
-            <div class="journey-form-group">
-              <label for="journeyCompanyEmail">E-mail <span class="required">*</span></label>
-              <input type="email" id="journeyCompanyEmail" class="journey-input" maxlength="150"
-                     placeholder="empresa@dominio.com" autocomplete="email" />
-              <span class="journey-field-error" id="journeyCompanyEmailError">
-                <i class="fas fa-circle-exclamation"></i> Por favor, informe um e-mail válido.
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- E4 — Telefone / WhatsApp -->
-        <div class="journey-step" data-step-id="client-phone" data-block="A">
-          <h2 class="journey-step-title">Telefone / WhatsApp</h2>
-          <p class="journey-step-desc">Opcional, mas recomendado. A FGP pode entrar em contato por aqui.</p>
-
-          <div data-client-type="individual">
+            <!-- Telefone internacional (pessoa física) -->
             <div class="journey-form-group">
               <label for="journeyClientPhoneNational">Telefone / WhatsApp <span class="optional">(recomendado)</span></label>
               <div class="journey-phone-group">
@@ -692,7 +658,33 @@
             </div>
           </div>
 
-          <div data-client-type="company">
+          <!-- Campos condicionais: Empresa -->
+          <div class="journey-client-fields" id="journeyCompanyFields" style="display:none;">
+            <div class="journey-form-group">
+              <label for="journeyCompanyName">Nome da empresa / organização <span class="required">*</span></label>
+              <input type="text" id="journeyCompanyName" class="journey-input" maxlength="150" placeholder="Razão social ou nome fantasia" autocomplete="organization" />
+              <span class="journey-field-error" id="journeyCompanyNameError">
+                <i class="fas fa-circle-exclamation"></i> Por favor, informe o nome da empresa.
+              </span>
+            </div>
+
+            <div class="journey-form-group">
+              <label for="journeyContactName">Nome do responsável <span class="required">*</span></label>
+              <input type="text" id="journeyContactName" class="journey-input" maxlength="120" placeholder="Pessoa de contato" autocomplete="name" />
+              <span class="journey-field-error" id="journeyContactNameError">
+                <i class="fas fa-circle-exclamation"></i> Por favor, informe o nome do responsável.
+              </span>
+            </div>
+
+            <div class="journey-form-group">
+              <label for="journeyCompanyEmail">E-mail <span class="required">*</span></label>
+              <input type="email" id="journeyCompanyEmail" class="journey-input" maxlength="150" placeholder="empresa@dominio.com" autocomplete="email" />
+              <span class="journey-field-error" id="journeyCompanyEmailError">
+                <i class="fas fa-circle-exclamation"></i> Por favor, informe um e-mail válido.
+              </span>
+            </div>
+
+            <!-- Telefone internacional (empresa) -->
             <div class="journey-form-group">
               <label for="journeyCompanyPhoneNational">Telefone / WhatsApp <span class="optional">(recomendado)</span></label>
               <div class="journey-phone-group">
@@ -723,147 +715,168 @@
                 Digite apenas os números — a formatação é aplicada automaticamente.
               </span>
             </div>
+
+            <div class="journey-form-group">
+              <label for="journeyCompanySegment">Segmento de atuação</label>
+              <input type="text" id="journeyCompanySegment" class="journey-input" maxlength="120" placeholder="Ex.: tecnologia, saúde, educação..." />
+            </div>
           </div>
         </div>
 
-        <!-- =================================================
-             BLOCO B — ESCOLHA DO SERVIÇO
-             ================================================= -->
-
-        <!-- E5 — Categoria -->
-        <div class="journey-step" data-step-id="category" data-block="B">
+        <!-- =====================================================
+             ETAPA 2 — Categoria
+             ===================================================== -->
+        <div class="journey-step" data-step="2">
           <h2 class="journey-step-title">Escolha uma categoria</h2>
           <p class="journey-step-desc">Selecione o tipo de serviço que mais combina com o que você procura.</p>
-          <div class="journey-cards-grid" id="journeyCategoriesGrid"></div>
+          <div class="journey-cards-grid" id="journeyCategoriesGrid">
+            <!-- Preenchido por JS -->
+          </div>
         </div>
 
-        <!-- E6 — Serviço -->
-        <div class="journey-step" data-step-id="service" data-block="B">
+        <!-- =====================================================
+             ETAPA 3 — Subcategoria
+             ===================================================== -->
+        <div class="journey-step" data-step="3">
           <h2 class="journey-step-title">Escolha um serviço</h2>
           <p class="journey-step-desc">Estas são as opções disponíveis na categoria selecionada.</p>
-          <div class="journey-cards-grid" id="journeyServicesGrid"></div>
+          <div class="journey-cards-grid" id="journeyServicesGrid">
+            <!-- Preenchido por JS -->
+          </div>
         </div>
 
-        <!-- E7 — Tipo de projeto -->
-        <div class="journey-step" data-step-id="project-type" data-block="B">
+        <!-- =====================================================
+             ETAPA 4 — Tipo de projeto
+             ===================================================== -->
+        <div class="journey-step" data-step="4">
           <h2 class="journey-step-title">Qual o tipo de projeto?</h2>
           <p class="journey-step-desc">Escolha a modalidade que melhor descreve sua necessidade.</p>
-          <div class="journey-cards-grid" id="journeyTypesGrid"></div>
+          <div class="journey-cards-grid" id="journeyTypesGrid">
+            <!-- Preenchido por JS -->
+          </div>
         </div>
 
-        <!-- =================================================
-             BLOCO C — IDENTIFICAÇÃO E DESCRIÇÃO DO PROJETO
-             ================================================= -->
-
-        <!-- E8 — Nome do projeto -->
-        <div class="journey-step" data-step-id="project-name" data-block="C">
-          <h2 class="journey-step-title">Nome do projeto</h2>
-          <p class="journey-step-desc">Dê um nome curto para identificar sua ideia.</p>
+        <!-- =====================================================
+             ETAPA 5 — Identificação do projeto
+             ===================================================== -->
+        <div class="journey-step" data-step="5">
+          <h2 class="journey-step-title">Sobre o seu projeto</h2>
+          <p class="journey-step-desc">
+            Não precisa utilizar termos técnicos. Explique sua ideia com suas próprias palavras.
+          </p>
 
           <div class="journey-form-group">
             <label for="journeyProjectName">Nome do projeto <span class="required">*</span></label>
-            <input type="text" id="journeyProjectName" class="journey-input" maxlength="150"
-                   placeholder="Ex.: App de agendamento para meu salão" />
+            <input
+              type="text"
+              id="journeyProjectName"
+              class="journey-input"
+              maxlength="150"
+              placeholder="Ex.: App de agendamento para meu salão"
+            />
             <span class="journey-field-error" id="journeyProjectNameError">
               <i class="fas fa-circle-exclamation"></i> Por favor, informe um nome para o projeto.
             </span>
           </div>
-        </div>
-
-        <!-- E9 — Contexto da necessidade -->
-        <div class="journey-step" data-step-id="project-context" data-block="C">
-          <h2 class="journey-step-title">Contexto da necessidade</h2>
-          <p class="journey-step-desc">O que motivou a busca por este projeto?</p>
 
           <div class="journey-form-group">
-            <label for="journeyProjectContext">Contexto</label>
-            <textarea id="journeyProjectContext" class="journey-textarea" rows="4" maxlength="1000"
-                      placeholder="Conte-nos o cenário que levou você a procurar a FGP."></textarea>
+            <label for="journeyProjectContext">Contexto da necessidade</label>
+            <textarea
+              id="journeyProjectContext"
+              class="journey-textarea"
+              rows="3"
+              maxlength="1000"
+              placeholder="O que motivou a busca por este projeto?"
+            ></textarea>
           </div>
-        </div>
-
-        <!-- E10 — Problema a resolver -->
-        <div class="journey-step" data-step-id="project-problem" data-block="C">
-          <h2 class="journey-step-title">Qual problema precisa ser resolvido?</h2>
-          <p class="journey-step-desc">Descreva a situação atual e o que precisa mudar.</p>
 
           <div class="journey-form-group">
-            <label for="journeyProjectProblem">Problema <span class="required">*</span></label>
-            <textarea id="journeyProjectProblem" class="journey-textarea" rows="4" maxlength="1500"
-                      placeholder="Descreva a situação atual e o problema a ser solucionado."></textarea>
+            <label for="journeyProjectProblem">Qual problema precisa ser resolvido? <span class="required">*</span></label>
+            <textarea
+              id="journeyProjectProblem"
+              class="journey-textarea"
+              rows="3"
+              maxlength="1500"
+              placeholder="Descreva a situação atual e o problema a ser solucionado."
+            ></textarea>
             <span class="journey-field-error" id="journeyProjectProblemError">
               <i class="fas fa-circle-exclamation"></i> Por favor, descreva o problema a ser resolvido.
             </span>
           </div>
-        </div>
-
-        <!-- E11 — Objetivo principal -->
-        <div class="journey-step" data-step-id="project-objective" data-block="C">
-          <h2 class="journey-step-title">Objetivo principal</h2>
-          <p class="journey-step-desc">O que você espera alcançar com este projeto?</p>
 
           <div class="journey-form-group">
-            <label for="journeyProjectObjective">Objetivo</label>
-            <textarea id="journeyProjectObjective" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Ex.: automatizar agendamentos, aumentar vendas, organizar informações..."></textarea>
+            <label for="journeyProjectObjective">Objetivo principal</label>
+            <textarea
+              id="journeyProjectObjective"
+              class="journey-textarea"
+              rows="2"
+              maxlength="1000"
+              placeholder="O que você espera alcançar com este projeto?"
+            ></textarea>
+          </div>
+
+          <div class="journey-form-group">
+            <label for="journeyExpectedResult">Resultado esperado</label>
+            <textarea
+              id="journeyExpectedResult"
+              class="journey-textarea"
+              rows="2"
+              maxlength="1000"
+              placeholder="Como você imagina o projeto pronto?"
+            ></textarea>
           </div>
         </div>
 
-        <!-- E12 — Resultado esperado -->
-        <div class="journey-step" data-step-id="project-result" data-block="C">
-          <h2 class="journey-step-title">Resultado esperado</h2>
-          <p class="journey-step-desc">Como você imagina o projeto pronto?</p>
+        <!-- =====================================================
+             ETAPA 6 — Público-alvo e finalidade
+             ===================================================== -->
+        <div class="journey-step" data-step="6">
+          <h2 class="journey-step-title">Público-alvo e finalidade</h2>
+          <p class="journey-step-desc">Para quem estamos criando essa solução?</p>
 
           <div class="journey-form-group">
-            <label for="journeyExpectedResult">Resultado</label>
-            <textarea id="journeyExpectedResult" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Descreva o que seria o sucesso para você."></textarea>
-          </div>
-        </div>
-
-        <!-- E13 — Público-alvo -->
-        <div class="journey-step" data-step-id="target-audience" data-block="C">
-          <h2 class="journey-step-title">Público-alvo</h2>
-          <p class="journey-step-desc">Quem utilizará ou acessará o projeto?</p>
-
-          <div class="journey-form-group">
-            <label for="journeyTargetAudience">Público-alvo <span class="required">*</span></label>
-            <textarea id="journeyTargetAudience" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Ex.: clientes da minha empresa, funcionários, estudantes..."></textarea>
+            <label for="journeyTargetAudience">Quem utilizará ou acessará o projeto? <span class="required">*</span></label>
+            <textarea
+              id="journeyTargetAudience"
+              class="journey-textarea"
+              rows="3"
+              maxlength="1000"
+              placeholder="Ex.: clientes da minha empresa, funcionários, estudantes..."
+            ></textarea>
             <span class="journey-field-error" id="journeyTargetAudienceError">
               <i class="fas fa-circle-exclamation"></i> Por favor, descreva o público-alvo.
             </span>
           </div>
-        </div>
-
-        <!-- E14 — Ação esperada -->
-        <div class="journey-step" data-step-id="audience-action" data-block="C">
-          <h2 class="journey-step-title">Ação esperada</h2>
-          <p class="journey-step-desc">O que se espera que essas pessoas façam?</p>
 
           <div class="journey-form-group">
-            <label for="journeyAudienceAction">Ação</label>
-            <textarea id="journeyAudienceAction" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Ex.: comprar, agendar, consultar informações..."></textarea>
+            <label for="journeyAudienceAction">O que se espera que essas pessoas façam?</label>
+            <textarea
+              id="journeyAudienceAction"
+              class="journey-textarea"
+              rows="2"
+              maxlength="1000"
+              placeholder="Ex.: comprar, agendar, consultar informações..."
+            ></textarea>
           </div>
         </div>
 
-        <!-- =================================================
-             BLOCO D — REQUISITOS ESPECÍFICOS (DINÂMICO)
-             =================================================
-             O assistant.js injeta aqui N microetapas com
-             data-step-id="req-<id>" e data-block="D".
-             ================================================= -->
-        <div id="journeyRequirementsContainer" class="journey-requirements-container"></div>
+        <!-- =====================================================
+             ETAPA 7 — Requisitos detalhados (dinâmico)
+             ===================================================== -->
+        <div class="journey-step" data-step="7">
+          <h2 class="journey-step-title">Requisitos detalhados</h2>
+          <p class="journey-step-desc">Estas perguntas são específicas para o tipo de projeto escolhido.</p>
+          <div id="journeyRequirementsContainer" class="journey-requirements">
+            <!-- Preenchido dinamicamente por assistant.js -->
+          </div>
+        </div>
 
-        <!-- =================================================
-             BLOCO E — IDENTIDADE VISUAL
-             ================================================= -->
-
-        <!-- E23 — Identidade visual existente -->
-        <div class="journey-step" data-step-id="visual-identity" data-block="E">
-          <h2 class="journey-step-title">Identidade visual</h2>
-          <p class="journey-step-desc">O projeto já possui uma identidade visual definida?</p>
+        <!-- =====================================================
+             ETAPA 8 — Identidade visual e referências
+             ===================================================== -->
+        <div class="journey-step" data-step="8">
+          <h2 class="journey-step-title">Identidade visual e referências</h2>
+          <p class="journey-step-desc">Conte-nos sobre a aparência desejada para o projeto.</p>
 
           <div class="journey-form-group">
             <label>O projeto já possui identidade visual?</label>
@@ -873,52 +886,47 @@
               <label class="journey-radio"><input type="radio" name="hasVisualIdentity" value="parcial" /> Parcialmente</label>
             </div>
           </div>
-        </div>
-
-        <!-- E24 — Cores específicas -->
-        <div class="journey-step" data-step-id="brand-colors" data-block="E">
-          <h2 class="journey-step-title">Cores específicas</h2>
-          <p class="journey-step-desc">Existem cores que devem ser usadas no projeto?</p>
 
           <div class="journey-form-group">
-            <label for="journeyBrandColors">Cores</label>
-            <input type="text" id="journeyBrandColors" class="journey-input" maxlength="200"
-                   placeholder="Ex.: azul, branco, dourado..." />
+            <label for="journeyBrandColors">Existem cores específicas?</label>
+            <input
+              type="text"
+              id="journeyBrandColors"
+              class="journey-input"
+              maxlength="200"
+              placeholder="Ex.: azul, branco, dourado..."
+            />
+          </div>
+
+          <div class="journey-form-group">
+            <label for="journeyReferences">Referências visuais</label>
+            <textarea
+              id="journeyReferences"
+              class="journey-textarea"
+              rows="2"
+              maxlength="1000"
+              placeholder="Cole links ou descreva referências de sites, apps, jogos..."
+            ></textarea>
+          </div>
+
+          <div class="journey-form-group">
+            <label for="journeyElementsToAvoid">Elementos que devem ser evitados</label>
+            <textarea
+              id="journeyElementsToAvoid"
+              class="journey-textarea"
+              rows="2"
+              maxlength="1000"
+              placeholder="Ex.: cores escuras, animações excessivas..."
+            ></textarea>
           </div>
         </div>
 
-        <!-- E25 — Referências visuais -->
-        <div class="journey-step" data-step-id="references" data-block="E">
-          <h2 class="journey-step-title">Referências visuais</h2>
-          <p class="journey-step-desc">Sites, apps, jogos ou outros projetos que sirvam de referência.</p>
-
-          <div class="journey-form-group">
-            <label for="journeyReferences">Referências</label>
-            <textarea id="journeyReferences" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Cole links ou descreva referências de sites, apps, jogos..."></textarea>
-          </div>
-        </div>
-
-        <!-- E26 — Elementos a evitar -->
-        <div class="journey-step" data-step-id="avoid-elements" data-block="E">
-          <h2 class="journey-step-title">Elementos a evitar</h2>
-          <p class="journey-step-desc">O que definitivamente não deve aparecer no projeto?</p>
-
-          <div class="journey-form-group">
-            <label for="journeyElementsToAvoid">Evitar</label>
-            <textarea id="journeyElementsToAvoid" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Ex.: cores escuras, animações excessivas..."></textarea>
-          </div>
-        </div>
-
-        <!-- =================================================
-             BLOCO F — CONTEÚDO E RECURSOS
-             ================================================= -->
-
-        <!-- E27 — Recursos disponíveis -->
-        <div class="journey-step" data-step-id="resources" data-block="F">
-          <h2 class="journey-step-title">Recursos disponíveis</h2>
-          <p class="journey-step-desc">O que você já possui para o projeto?</p>
+        <!-- =====================================================
+             ETAPA 9 — Conteúdo e recursos disponíveis
+             ===================================================== -->
+        <div class="journey-step" data-step="9">
+          <h2 class="journey-step-title">Conteúdo e recursos disponíveis</h2>
+          <p class="journey-step-desc">O que você já possui e o que precisará ser produzido?</p>
 
           <div class="journey-form-group">
             <label>Recursos disponíveis</label>
@@ -934,12 +942,6 @@
               <label class="journey-checkbox"><input type="checkbox" name="resources" value="referencias" /> Referências</label>
             </div>
           </div>
-        </div>
-
-        <!-- E28 — Produção de materiais pela FGP -->
-        <div class="journey-step" data-step-id="content-creation" data-block="F">
-          <h2 class="journey-step-title">Produção de materiais</h2>
-          <p class="journey-step-desc">A FGP precisará produzir os materiais ausentes?</p>
 
           <div class="journey-form-group">
             <label>A FGP precisará produzir os materiais ausentes?</label>
@@ -951,14 +953,12 @@
           </div>
         </div>
 
-        <!-- =================================================
-             BLOCO G — INFRAESTRUTURA E INTEGRAÇÕES
-             ================================================= -->
-
-        <!-- E29 — Domínio existente -->
-        <div class="journey-step" data-step-id="domain" data-block="G">
-          <h2 class="journey-step-title">Domínio</h2>
-          <p class="journey-step-desc">O projeto já possui um domínio registrado?</p>
+        <!-- =====================================================
+             ETAPA 10 — Infraestrutura e integrações
+             ===================================================== -->
+        <div class="journey-step" data-step="10">
+          <h2 class="journey-step-title">Infraestrutura e integrações</h2>
+          <p class="journey-step-desc">Necessidades técnicas do projeto.</p>
 
           <div class="journey-form-group">
             <label>O projeto já possui domínio?</label>
@@ -967,12 +967,6 @@
               <label class="journey-radio"><input type="radio" name="hasDomain" value="nao" /> Não</label>
             </div>
           </div>
-        </div>
-
-        <!-- E30 — Hospedagem existente -->
-        <div class="journey-step" data-step-id="hosting" data-block="G">
-          <h2 class="journey-step-title">Hospedagem</h2>
-          <p class="journey-step-desc">O projeto já possui hospedagem configurada?</p>
 
           <div class="journey-form-group">
             <label>O projeto já possui hospedagem?</label>
@@ -981,12 +975,6 @@
               <label class="journey-radio"><input type="radio" name="hasHosting" value="nao" /> Não</label>
             </div>
           </div>
-        </div>
-
-        <!-- E31 — Integrações necessárias -->
-        <div class="journey-step" data-step-id="integrations" data-block="G">
-          <h2 class="journey-step-title">Integrações</h2>
-          <p class="journey-step-desc">Será necessário integrar com outros sistemas?</p>
 
           <div class="journey-form-group">
             <label>Será necessário integrar com outros sistemas?</label>
@@ -995,27 +983,24 @@
               <label class="journey-radio"><input type="radio" name="needsIntegrations" value="nao" /> Não</label>
             </div>
           </div>
-        </div>
-
-        <!-- E32 — Detalhes das integrações -->
-        <div class="journey-step" data-step-id="integration-details" data-block="G">
-          <h2 class="journey-step-title">Detalhes das integrações</h2>
-          <p class="journey-step-desc">Quais sistemas ou serviços precisam ser integrados?</p>
 
           <div class="journey-form-group">
-            <label for="journeyIntegrationDetails">Detalhes</label>
-            <textarea id="journeyIntegrationDetails" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Ex.: integração com sistema de pagamento, ERP, redes sociais..."></textarea>
+            <label for="journeyIntegrationDetails">Detalhes das integrações</label>
+            <textarea
+              id="journeyIntegrationDetails"
+              class="journey-textarea"
+              rows="3"
+              maxlength="1000"
+              placeholder="Ex.: integração com sistema de pagamento, ERP, redes sociais..."
+            ></textarea>
           </div>
         </div>
 
-        <!-- =================================================
-             BLOCO H — PRAZO E EXPECTATIVAS
-             ================================================= -->
-
-        <!-- E33 — Tipo de prazo -->
-        <div class="journey-step" data-step-id="deadline-type" data-block="H">
-          <h2 class="journey-step-title">Prazo desejado</h2>
+        <!-- =====================================================
+             ETAPA 11 — Prazo e expectativas
+             ===================================================== -->
+        <div class="journey-step" data-step="11">
+          <h2 class="journey-step-title">Prazo e expectativas</h2>
           <p class="journey-step-desc">Qual é a sua expectativa de prazo?</p>
 
           <div class="journey-form-group">
@@ -1033,92 +1018,79 @@
             <input type="date" id="journeyDeadlineDate" class="journey-input" />
           </div>
 
+          <div class="journey-form-group">
+            <label for="journeyPriority">Prioridade do projeto</label>
+            <input
+              type="text"
+              id="journeyPriority"
+              class="journey-input"
+              maxlength="100"
+              placeholder="Ex.: alta, média, baixa..."
+            />
+          </div>
+
           <p class="journey-hint">
             <i class="fas fa-info-circle"></i>
             A FGP avaliará a viabilidade do prazo após analisar o escopo e a complexidade do projeto.
           </p>
         </div>
 
-        <!-- E34 — Prioridade -->
-        <div class="journey-step" data-step-id="priority" data-block="H">
-          <h2 class="journey-step-title">Prioridade do projeto</h2>
-          <p class="journey-step-desc">Qual é a prioridade que você atribui a esta solicitação?</p>
+        <!-- =====================================================
+             ETAPA 12 — Preferências comerciais
+             ===================================================== -->
+        <div class="journey-step" data-step="12">
+          <h2 class="journey-step-title">Preferências comerciais</h2>
+          <p class="journey-step-desc">Como você prefere estruturar o investimento?</p>
 
           <div class="journey-form-group">
-            <label>Prioridade</label>
-            <div class="journey-radio-group">
-              <label class="journey-radio"><input type="radio" name="priority" value="Baixa" /> Baixa</label>
-              <label class="journey-radio"><input type="radio" name="priority" value="Normal" /> Normal</label>
-              <label class="journey-radio"><input type="radio" name="priority" value="Alta" /> Alta</label>
-              <label class="journey-radio"><input type="radio" name="priority" value="Urgente" /> Urgente</label>
+            <label>Pagamento da produção</label>
+            <div class="journey-cards-grid" id="journeyPaymentGrid">
+              <button class="journey-card" data-payment="À vista" type="button">
+                <div class="journey-card-icon"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="journey-card-title">À vista</div>
+                <div class="journey-card-desc">Pagamento integral do investimento de desenvolvimento.</div>
+              </button>
+
+              <button class="journey-card" data-payment="Parcelado" type="button">
+                <div class="journey-card-icon"><i class="fas fa-calendar-days"></i></div>
+                <div class="journey-card-title">Parcelado</div>
+                <div class="journey-card-desc">Pagamento dividido em parcelas, conforme condições aprovadas na proposta.</div>
+              </button>
             </div>
           </div>
 
-          <p class="journey-hint">
-            <i class="fas fa-info-circle"></i>
-            A prioridade representa sua expectativa, não uma garantia de atendimento.
-          </p>
-        </div>
+          <div class="journey-form-group">
+            <label>Manutenção</label>
+            <div class="journey-cards-grid" id="journeyMaintenanceGrid">
+              <button class="journey-card" data-maintenance="Mensal" type="button">
+                <div class="journey-card-icon"><i class="fas fa-calendar"></i></div>
+                <div class="journey-card-title">Plano mensal</div>
+                <div class="journey-card-desc">Pagamento recorrente mensal. Maior flexibilidade.</div>
+              </button>
 
-        <!-- =================================================
-             BLOCO I — PREFERÊNCIAS COMERCIAIS
-             ================================================= -->
+              <button class="journey-card" data-maintenance="Anual" type="button">
+                <div class="journey-card-icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="journey-card-title">Plano anual</div>
+                <div class="journey-card-desc">12 meses antecipados. Desconto estimado de 5% a 10%, quando aplicável.</div>
+              </button>
 
-        <!-- E35 — Pagamento da produção -->
-        <div class="journey-step" data-step-id="payment" data-block="I">
-          <h2 class="journey-step-title">Pagamento da produção</h2>
-          <p class="journey-step-desc">Como você prefere realizar o pagamento pelo desenvolvimento?</p>
-
-          <div class="journey-cards-grid" id="journeyPaymentGrid">
-            <button class="journey-card" data-payment="À vista" type="button">
-              <div class="journey-card-icon"><i class="fas fa-money-bill-wave"></i></div>
-              <div class="journey-card-title">À vista</div>
-              <div class="journey-card-desc">Pagamento integral do investimento de desenvolvimento.</div>
-            </button>
-
-            <button class="journey-card" data-payment="Parcelado" type="button">
-              <div class="journey-card-icon"><i class="fas fa-calendar-days"></i></div>
-              <div class="journey-card-title">Parcelado</div>
-              <div class="journey-card-desc">Pagamento dividido em parcelas, conforme condições aprovadas na proposta.</div>
-            </button>
+              <button class="journey-card" data-maintenance="Não desejo contratar agora" type="button">
+                <div class="journey-card-icon"><i class="fas fa-circle-xmark"></i></div>
+                <div class="journey-card-title">Não desejo contratar manutenção agora</div>
+                <div class="journey-card-desc">Solicite o orçamento sem contratar manutenção inicialmente.</div>
+              </button>
+            </div>
           </div>
-        </div>
-
-        <!-- E36 — Manutenção -->
-        <div class="journey-step" data-step-id="maintenance" data-block="I">
-          <h2 class="journey-step-title">Manutenção</h2>
-          <p class="journey-step-desc">Serviços posteriores de manutenção são opcionais.</p>
-
-          <div class="journey-cards-grid" id="journeyMaintenanceGrid">
-            <button class="journey-card" data-maintenance="Mensal" type="button">
-              <div class="journey-card-icon"><i class="fas fa-calendar"></i></div>
-              <div class="journey-card-title">Plano mensal</div>
-              <div class="journey-card-desc">Pagamento recorrente mensal. Maior flexibilidade.</div>
-            </button>
-
-            <button class="journey-card" data-maintenance="Anual" type="button">
-              <div class="journey-card-icon"><i class="fas fa-calendar-check"></i></div>
-              <div class="journey-card-title">Plano anual</div>
-              <div class="journey-card-desc">12 meses antecipados. Desconto estimado de 5% a 10%, quando aplicável.</div>
-            </button>
-
-            <button class="journey-card" data-maintenance="Não desejo contratar agora" type="button">
-              <div class="journey-card-icon"><i class="fas fa-circle-xmark"></i></div>
-              <div class="journey-card-title">Não contratar agora</div>
-              <div class="journey-card-desc">Solicite o orçamento sem contratar manutenção inicialmente.</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- E37 — Observações comerciais -->
-        <div class="journey-step" data-step-id="commercial-notes" data-block="I">
-          <h2 class="journey-step-title">Observações comerciais</h2>
-          <p class="journey-step-desc">Alguma condição ou dúvida comercial que gostaria de discutir?</p>
 
           <div class="journey-form-group">
-            <label for="journeyCommercialObservations">Observações</label>
-            <textarea id="journeyCommercialObservations" class="journey-textarea" rows="3" maxlength="1000"
-                      placeholder="Condições, dúvidas ou observações sobre o investimento."></textarea>
+            <label for="journeyCommercialObservations">Observações comerciais</label>
+            <textarea
+              id="journeyCommercialObservations"
+              class="journey-textarea"
+              rows="3"
+              maxlength="1000"
+              placeholder="Alguma condição ou dúvida comercial que gostaria de discutir?"
+            ></textarea>
           </div>
 
           <p class="journey-hint">
@@ -1128,25 +1100,25 @@
           </p>
         </div>
 
-        <!-- =================================================
-             BLOCO J — REVISÃO E ENVIO
-             ================================================= -->
-
-        <!-- E38 — Revisão -->
-        <div class="journey-step" data-step-id="review" data-block="J">
+        <!-- =====================================================
+             ETAPA 13 — Revisão e envio
+             ===================================================== -->
+        <div class="journey-step" data-step="13">
           <h2 class="journey-step-title">Revisão do pedido</h2>
           <p class="journey-step-desc">
             Confira suas escolhas antes de enviar. Você pode voltar a qualquer etapa para ajustar.
           </p>
 
-          <div class="journey-review" id="journeyReviewSummary"></div>
-
-          <!-- Anexos (múltiplos) -->
+          <div class="journey-review" id="journeyReviewSummary">
+            <!-- Preenchido por JS -->
+          </div>
+          
+          <!-- Upload de arquivos (múltiplos) -->
           <div class="journey-form-group">
             <label>
               Anexos <span class="optional">(opcional · até 5 arquivos)</span>
             </label>
-
+          
             <div
               class="journey-upload-area"
               id="journeyUploadArea"
@@ -1161,7 +1133,7 @@
                 JPEG, PNG ou WebP · máx. 5 MB cada · até 5 arquivos
               </p>
             </div>
-
+          
             <input
               type="file"
               id="journeyFileInput"
@@ -1170,22 +1142,22 @@
               accept="image/jpeg,image/png,image/webp"
               multiple
             />
-
+          
             <ul
               class="journey-files-list"
               id="journeyFilesList"
               aria-label="Arquivos anexados"
               aria-live="polite"
             ></ul>
-
+          
             <span class="journey-field-error" id="journeyFileError"></span>
-
+          
             <p class="journey-hint">
               <i class="fas fa-info-circle"></i>
               Os arquivos não são salvos no rascunho — se fechar e voltar depois, será necessário anexá-los novamente.
             </p>
           </div>
-
+          <!-- Aviso de despesas externas -->
           <div class="journey-external-notice">
             <i class="fas fa-circle-info"></i>
             <p>
@@ -1195,6 +1167,7 @@
             </p>
           </div>
 
+          <!-- Feedback de envio -->
           <div class="journey-submit-feedback" id="journeySubmitFeedback"></div>
         </div>
 
@@ -1247,7 +1220,7 @@
           <ul class="footer-links">
             <li><a href="../index.html"><i class="fas fa-arrow-right"></i> Início FGP</a></li>
             <li><a href="store.html"><i class="fas fa-arrow-right"></i> FGP Store</a></li>
-            <li><a id="accessosFooterBtn"><i class="fas fa-arrow-right"></i> FGP Acessos</a></li>
+            <li><a id="accessosFooterBtn"><i class="fas fa-arrow-right"></i> Acessos</a></li>
           </ul>
         </div>
 
@@ -1273,6 +1246,7 @@
     </div>
   </footer>
 
+  <!-- JS externo do módulo Tech -->
   <script type="module" src="tech/index.js"></script>
 </body>
 </html>
