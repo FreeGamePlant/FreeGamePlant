@@ -954,7 +954,10 @@
        ============================================================ -->
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <button class="icon-btn" id="hamburgerBtn" aria-label="Abrir menu">
+      <button class="icon-btn" id="hamburgerBtn"
+        aria-label="Abrir menu"
+        aria-controls="sideMenu"
+        aria-expanded="false">
         <i class="fas fa-bars"></i>
       </button>
 
@@ -972,7 +975,11 @@
       </nav>
 
       <div class="header-actions">
-        <button class="icon-btn" id="colorBtn" aria-label="Personalizar cores" title="Personalizar cores">
+        <button class="icon-btn" id="colorBtn"
+        aria-label="Personalizar cores"
+        title="Personalizar cores"
+        aria-controls="colorPanel"
+        aria-expanded="false">
           <i class="fas fa-palette"></i>
         </button>
       </div>
@@ -984,7 +991,8 @@
        ============================================================ -->
   <div class="side-overlay" id="sideOverlay"></div>
 
-  <aside class="side-menu" id="sideMenu" aria-hidden="true">
+  <aside class="side-menu" id="sideMenu"
+       aria-hidden="true" inert>
     <div class="side-menu-header">
       <img src="assets/img/lOGOFGP.png" alt="" onerror="this.style.display='none'" />
       <div>
@@ -1014,7 +1022,8 @@
   <!-- ============================================================
        COLOR PANEL
        ============================================================ -->
-  <aside class="color-panel" id="colorPanel" aria-hidden="true">
+  <aside class="color-panel" id="colorPanel"
+       aria-hidden="true" inert>
     <div class="color-panel-header">
       <h3><i class="fas fa-palette"></i> Personalizar</h3>
       <button class="icon-btn" id="closeColorBtn" aria-label="Fechar">
@@ -1242,7 +1251,7 @@
       </div>
 
       <div class="footer-bottom">
-        © 2025 Free Game Plant — Todos os direitos reservados. Feito com <i class="fas fa-heart"></i> para gamers.
+        © 2025-2026 Free Game Plant — Todos os direitos reservados. Feito com <i class="fas fa-heart"></i> para gamers.
       </div>
     </div>
   </footer>
@@ -1257,15 +1266,16 @@
        Para publicar uma notícia, basta adicionar um objeto:
        { title, date, category, excerpt, link }
        ============================================================ */
+
     const NEWS_DB = [
-      // {
-      //   title: "Título da notícia",
-      //   date: "2025-01-15",
-      //   category: "Anúncio",
-      //   excerpt: "Resumo da notícia...",
-      //   link: "#"
-      // }
+      {
+        title: "FGP Website — Versão 1.0.0",
+        date: "2026-11-30",
+        category: "Lançamento",
+        excerpt: "A nova versão do site oficial da Free Game Plant está disponível! Uma experiência renovada que reúne a apresentação institucional da FGP, a FGP Store e a FGP Technologies, com navegação aprimorada e novas possibilidades de personalização."
+      }
     ];
+
 
     /* ============================================================
        2. SISTEMA DE CORES
@@ -1278,6 +1288,26 @@
       bg:      '#0a0e17',
       text:    '#f1f5f9'
     };
+
+    function normalizePalette(value) {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return { ...DEFAULT_PALETTE };
+      }
+
+      const normalized = {};
+
+      for (const key of Object.keys(DEFAULT_PALETTE)) {
+        const color = value[key];
+
+        normalized[key] =
+          typeof color === 'string' &&
+          /^#[0-9a-fA-F]{6}$/.test(color)
+            ? color
+            : DEFAULT_PALETTE[key];
+      }
+
+      return normalized;
+    }
 
     const COLOR_PRESETS = [
       { name: 'Verde FGP',  palette: { primary: '#22c55e', accent: '#3b82f6', bg: '#0a0e17', text: '#f1f5f9' } },
@@ -1339,21 +1369,32 @@
       try { localStorage.setItem(COLOR_STORAGE_KEY, JSON.stringify(p)); } catch (_) {}
     }
 
+
     function loadPalette() {
       try {
         const raw = localStorage.getItem(COLOR_STORAGE_KEY);
+
         if (!raw) return { ...DEFAULT_PALETTE };
-        const parsed = JSON.parse(raw);
-        // Garante todas as chaves
-        return { ...DEFAULT_PALETTE, ...parsed };
+
+        return normalizePalette(JSON.parse(raw));
       } catch (_) {
         return { ...DEFAULT_PALETTE };
       }
     }
 
+
     /* ============================================================
        3. SETUP DO PAINEL DE CORES
        ============================================================ */
+    
+    function syncPanelsOverlay() {
+      const overlay = document.getElementById('sideOverlay');
+      const menuOpen = document.getElementById('sideMenu').classList.contains('open');
+      const panelOpen = document.getElementById('colorPanel').classList.contains('open');
+    
+      overlay.classList.toggle('open', menuOpen || panelOpen);
+    }
+
     function setupColorPanel() {
       const panel = document.getElementById('colorPanel');
       const overlay = document.getElementById('sideOverlay');
@@ -1390,23 +1431,31 @@
       // Aplica paleta salva ao iniciar
       applyPalette(loadPalette());
 
-      // Abrir / fechar
+
+      // Abrir painel
       openBtn.addEventListener('click', () => {
         panel.classList.add('open');
-        overlay.classList.add('open');
+        panel.removeAttribute('inert');
         panel.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+
+        syncPanelsOverlay();
+        closeBtn.focus();
       });
 
+      // Fechar painel
       function closePanel() {
         panel.classList.remove('open');
-        // Só fecha overlay se o side menu não estiver aberto
-        if (!document.getElementById('sideMenu').classList.contains('open')) {
-          overlay.classList.remove('open');
-        }
         panel.setAttribute('aria-hidden', 'true');
+        panel.setAttribute('inert', '');
+        openBtn.setAttribute('aria-expanded', 'false');
+
+        syncPanelsOverlay();
+        openBtn.focus();
       }
 
       closeBtn.addEventListener('click', closePanel);
+
 
       // Atualização em tempo real
       function liveUpdate() {
@@ -1438,19 +1487,27 @@
       const overlay = document.getElementById('sideOverlay');
       const openBtn = document.getElementById('hamburgerBtn');
 
+
       function openMenu() {
         menu.classList.add('open');
-        overlay.classList.add('open');
+        menu.removeAttribute('inert');
         menu.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+
+        syncPanelsOverlay();
+        menu.querySelector('a')?.focus();
       }
+
       function closeMenu() {
         menu.classList.remove('open');
-        // Só fecha overlay se painel de cores não estiver aberto
-        if (!document.getElementById('colorPanel').classList.contains('open')) {
-          overlay.classList.remove('open');
-        }
         menu.setAttribute('aria-hidden', 'true');
+        menu.setAttribute('inert', '');
+        openBtn.setAttribute('aria-expanded', 'false');
+
+        syncPanelsOverlay();
+        openBtn.focus();
       }
+
 
       openBtn.addEventListener('click', openMenu);
       overlay.addEventListener('click', () => {
@@ -1481,14 +1538,22 @@
         }
       });
 
+
       function closeColorPanelIfOpen() {
         const panel = document.getElementById('colorPanel');
+
         if (panel.classList.contains('open')) {
           panel.classList.remove('open');
           panel.setAttribute('aria-hidden', 'true');
+          panel.setAttribute('inert', '');
+
+          document.getElementById('colorBtn')
+            .setAttribute('aria-expanded', 'false');
+
+          syncPanelsOverlay();
+          document.getElementById('colorBtn').focus();
         }
       }
-    }
 
     /* ============================================================
        5. MODAL ACESSOS
@@ -1534,41 +1599,101 @@
     /* ============================================================
        6. RENDERIZAÇÃO DE NOTÍCIAS
        ============================================================ */
+
     function formatDate(iso) {
-      try {
-        const d = new Date(iso + 'T00:00:00');
-        return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-      } catch (_) { return iso; }
+      if (typeof iso !== 'string' || !iso.trim()) return '';
+
+      const d = new Date(iso + 'T00:00:00');
+
+      if (Number.isNaN(d.getTime())) return '';
+
+      return d.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
     }
+
+
 
     function renderNews() {
       const grid = document.getElementById('newsGrid');
+      const fragment = document.createDocumentFragment();
 
       if (!NEWS_DB.length) {
-        grid.innerHTML = `
-          <div class="news-empty">
-            <i class="fas fa-inbox"></i>
-            <h3>Nenhuma notícia publicada ainda</h3>
-            <p>Fique ligado — em breve novidades por aqui.</p>
-          </div>
-        `;
+        const empty = document.createElement('div');
+        empty.className = 'news-empty';
+
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-inbox';
+
+        const title = document.createElement('h3');
+        title.textContent = 'Nenhuma notícia publicada ainda';
+
+        const description = document.createElement('p');
+        description.textContent =
+          'Fique ligado — em breve novidades por aqui.';
+
+        empty.append(icon, title, description);
+        fragment.appendChild(empty);
+        grid.replaceChildren(fragment);
         return;
       }
 
-      grid.innerHTML = NEWS_DB.map(n => `
-        <article class="news-card reveal">
-          <div class="news-meta">
-            <span class="news-category">${n.category || 'Notícia'}</span>
-            <span>${formatDate(n.date)}</span>
-          </div>
-          <h3>${n.title}</h3>
-          <p>${n.excerpt || ''}</p>
-          <a href="${n.link || '#'}" class="news-link">
-            Ler mais <i class="fas fa-arrow-right"></i>
-          </a>
-        </article>
-      `).join('');
+      NEWS_DB.forEach(news => {
+        const card = document.createElement('article');
+        card.className = 'news-card reveal';
+
+        const meta = document.createElement('div');
+        meta.className = 'news-meta';
+
+        const category = document.createElement('span');
+        category.className = 'news-category';
+        category.textContent = news.category || 'Notícia';
+
+        const date = document.createElement('span');
+        date.textContent = formatDate(news.date);
+
+        meta.append(category, date);
+
+        const title = document.createElement('h3');
+        title.textContent = news.title || 'Sem título';
+
+        const excerpt = document.createElement('p');
+        excerpt.textContent = news.excerpt || '';
+
+        card.append(meta, title, excerpt);
+
+        // Links opcionais e limitados a HTTP/HTTPS
+        if (typeof news.link === 'string' && news.link.trim()) {
+          try {
+            const url = new URL(news.link, window.location.href);
+
+            if (url.protocol === 'https:' || url.protocol === 'http:') {
+              const link = document.createElement('a');
+              link.href = url.href;
+              link.className = 'news-link';
+              link.append(
+                document.createTextNode('Ler mais ')
+              );
+
+              const icon = document.createElement('i');
+              icon.className = 'fas fa-arrow-right';
+              link.appendChild(icon);
+
+              card.appendChild(link);
+            }
+          } catch (_) {
+            // Ignora links inválidos.
+          }
+        }
+
+        fragment.appendChild(card);
+      });
+
+      grid.replaceChildren(fragment);
     }
+
 
     /* ============================================================
        7. REVEAL ON SCROLL
