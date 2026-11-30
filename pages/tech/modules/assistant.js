@@ -1826,9 +1826,23 @@ export function closeJourney() {
    ============================================================ */
 
 function bindStaticEvents() {
-  $id('closeJourneyBtn')?.addEventListener('click', closeJourney);
+
+  // Botão X: confirmar antes de fechar
+  $id('closeJourneyBtn')?.addEventListener('click', () => {
+    const confirmarSair = confirm(
+      'Deseja realmente sair da solicitação? Seu rascunho será preservado.'
+    );
+
+    if (confirmarSair) {
+      closeJourney();
+    }
+  });
+
+  // Navegação
   $id('journeyBackBtn')?.addEventListener('click', goPrev);
   $id('journeyNextBtn')?.addEventListener('click', goNext);
+
+  // Descartar rascunho explicitamente
   $id('journeyDiscardDraftBtn')?.addEventListener('click', () => {
     clearDraft();
     resetJourneyState();
@@ -1837,6 +1851,7 @@ function bindStaticEvents() {
     renderAll();
   });
 }
+
 
 /* ============================================================
    14. INIT
