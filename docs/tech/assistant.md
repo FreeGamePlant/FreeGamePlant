@@ -101,9 +101,18 @@ As validações podem variar conforme os requisitos de cada serviço.
 
 ## 8. Anexos
 
-O Assistant permite adicionar arquivos à solicitação.
+O Assistant permite adicionar imagens à solicitação.
 
-Os arquivos são mantidos durante o preenchimento e passam por verificações antes do envio.
+Os arquivos passam por verificações antes do envio, respeitando os seguintes limites:
+
+| Critério | Limite |
+|---|---|
+| Formatos aceitos | JPEG, PNG e WebP |
+| Tamanho máximo por arquivo | 5 MB |
+| Quantidade máxima | 5 imagens |
+| Tamanho total máximo | 20 MB |
+
+Os arquivos são mantidos durante o preenchimento e passam por validações de formato, tamanho individual e tamanho total.
 
 O processamento e o encaminhamento dos anexos são realizados em conjunto com o módulo `forminit.js`.
 
