@@ -2954,3 +2954,93 @@ textarea:focus-visible {
   pointer-events: none;
   user-select: none;
 }
+
+
+
+/* ============================================================
+   35. FGP ASSISTANT — AJUSTE DE ALTURA E ROLAGEM
+   ============================================================ */
+
+/* O painel respeita a altura disponível da tela */
+.journey-container {
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  min-height: 0;
+}
+
+/* O conteúdo pode encolher e ganhar rolagem */
+.journey-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Cabeçalho, navegação e aviso permanecem visíveis */
+.journey-header,
+.journey-draft-banner,
+.journey-assistant,
+.journey-progress-wrap,
+.journey-alert,
+.journey-footer,
+.journey-privacy-note {
+  flex-shrink: 0;
+}
+
+/* Navegação sempre acessível */
+.journey-footer {
+  position: relative;
+  z-index: 2;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+/* Telas com pouca altura */
+@media (max-height: 700px) {
+  .journey-modal-overlay {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .journey-container {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .journey-header {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .journey-assistant {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .journey-progress-wrap {
+    padding-bottom: 12px;
+  }
+
+  .journey-footer {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .journey-privacy-note {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+/* Celulares */
+@media (max-width: 640px) {
+  .journey-content {
+    padding-bottom: 20px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .journey-footer {
+    gap: 8px;
+  }
+}
