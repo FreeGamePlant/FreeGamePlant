@@ -2,6 +2,11 @@
    FGP TECHNOLOGIES — state.js
    Estado global, constantes e referências DOM centralizadas.
    Este arquivo não contém lógica de negócio, apenas dados e referências.
+
+   NOTA (v2): a jornada agora é composta por microetapas dinâmicas
+   (E1–E38). O campo `JourneyState.step` passou a representar o
+   ÍNDICE (0-based) dentro do array de etapas ativas gerado por
+   `assistant.js`. Não é mais o número "lógico" 1..13.
    ============================================================ */
 
 /* Re-export da chave de rascunho (definida em utils.js) para que
@@ -10,6 +15,10 @@ export { JOURNEY_DRAFT_KEY } from './utils.js';
 
 /* ============================================================
    1. BASE DE DADOS HIERÁRQUICA (Catálogo)
+   ------------------------------------------------------------
+   Preservada integralmente. Todas as categorias, subcategorias,
+   projectTypes, prices, prazos e observações são a fonte de
+   verdade usada por catalog.js, assistant.js e forminit.js.
    ============================================================ */
 export const CATEGORIES_DB = [
   {
@@ -450,13 +459,16 @@ export const CATEGORIES_DB = [
   }
 ];
 
+/* ============================================================
+   2. ESTADO DE NAVEGAÇÃO (catálogo aberto)
+   ============================================================ */
 export const NavState = {
   currentCategory: null,
   currentSubcategory: null
 };
 
 /* ============================================================
-   2. ESTADO DA JORNADA
+   3. ESTADO DA JORNADA GUIADA
    ------------------------------------------------------------
    Convenções de telefone:
    - `clientPhoneCountry`  → código numérico do país (sem '+')
@@ -467,15 +479,19 @@ export const NavState = {
                              "+55 (11) 98765-4321". Atualizado
                              automaticamente por composePhone().
 
-   Os três campos são a fonte única de verdade. O input de telefone
-   usa country + national; o payload do Forminit usa `clientPhone`
-   já composto.
+   Convenção do índice de etapa (v2):
+   - `step` agora é o ÍNDICE 0-based dentro do array de etapas
+     ativas (`currentSteps` em assistant.js).
+   - Ex.: `step === 0` = primeira microetapa; `step === N-1` = revisão.
+   - Cada etapa ativa possui um `id` estável (ex.: 'client_email'),
+     usado como chave para "Editar" na revisão.
    ============================================================ */
 export const JourneyState = {
-  step: 1,
+  // Índice 0-based da etapa atual dentro do percurso ativo
+  step: 0,
 
-  // Etapa 1: Identificação
-  clientType: null, // 'individual' | 'company'
+  // Bloco A — Identificação do solicitante
+  clientType: null,          // 'individual' | 'company'
   clientName: '',
   clientEmail: '',
   clientPhone: '',           // valor composto final (+xx …)
@@ -485,55 +501,57 @@ export const JourneyState = {
   contactName: '',
   companySegment: '',
 
-  // Etapas 2, 3, 4: Catálogo
+  // Bloco B — Serviço (catálogo)
   category: null,
   subcategory: null,
   projectType: '',
 
-  // Etapa 5: Identificação do Projeto
+  // Bloco C — Identificação do projeto
   projectName: '',
   projectContext: '',
   projectProblem: '',
   projectObjective: '',
   expectedResult: '',
-
-  // Etapa 6: Público-alvo
   targetAudience: '',
   audienceAction: '',
 
-  // Etapa 7: Requisitos Detalhados (objeto dinâmico)
+  // Bloco D — Requisitos específicos (chaves dinâmicas por subcategoria)
+  //   ex.: { app_purpose: '...', app_auth: 'Sim' }
   requirements: {},
 
-  // Etapa 8: Identidade Visual
-  hasVisualIdentity: null, // 'sim' | 'nao' | 'parcial'
+  // Bloco E — Identidade visual
+  hasVisualIdentity: null,   // 'sim' | 'nao' | 'parcial'
   brandColors: '',
   references: '',
   elementsToAvoid: '',
 
-  // Etapa 9: Conteúdo e Recursos
-  availableResources: [],
+  // Bloco F — Conteúdo e recursos
+  availableResources: [],    // array de strings
   needsContentCreation: null, // 'sim' | 'nao' | 'parcial'
 
-  // Etapa 10: Infraestrutura
-  hasDomain: null,
-  hasHosting: null,
-  needsIntegrations: null,
+  // Bloco G — Infraestrutura
+  hasDomain: null,           // 'sim' | 'nao'
+  hasHosting: null,          // 'sim' | 'nao'
+  needsIntegrations: null,   // 'sim' | 'nao'
   integrationDetails: '',
 
-  // Etapa 11: Prazo
-  deadlineType: null, // 'flexivel' | 'asap' | 'especifica' | 'indefinido'
+  // Bloco H — Prazo
+  deadlineType: null,        // 'flexivel' | 'asap' | 'especifica' | 'indefinido'
   deadlineDate: '',
-  priority: '',
+  priority: '',              // 'baixa' | 'normal' | 'alta' | 'urgente'
 
-  // Etapa 12: Comercial
-  payment: null,
-  maintenance: null,
+  // Bloco I — Comercial
+  payment: null,             // 'À vista' | 'Parcelado'
+  maintenance: null,         // 'Mensal' | 'Anual' | 'Não desejo contratar agora'
   commercialObservations: '',
 
-  // Etapa 13: Arquivo
-  files: []
+  // Bloco J — Revisão e anexos
+  files: []                  // File[] — não persiste no localStorage
 };
 
+/* ============================================================
+   4. REFERÊNCIAS DOM (lazy)
+   ============================================================ */
 export const dom = {
   categoriesIntro: () => document.getElementById('categoriesIntro'),
   breadcrumb: () => document.getElementById('breadcrumb'),
@@ -549,6 +567,9 @@ export const dom = {
   journeyModal: () => document.getElementById('journeyModal')
 };
 
+/* ============================================================
+   5. PALETA E PERSONALIZAÇÃO
+   ============================================================ */
 export const COLOR_STORAGE_KEY = 'fgp_tech_palette';
 export const DEFAULT_PALETTE = { primary: '#3b82f6', accent: '#06b6d4', bg: '#0a0e17', text: '#f1f5f9' };
 export const COLOR_PRESETS = [
@@ -558,6 +579,27 @@ export const COLOR_PRESETS = [
   { name: 'Claro', palette: { primary: '#2563eb', accent: '#0891b2', bg: '#f8fafc', text: '#0f172a' } }
 ];
 
+/* ============================================================
+   6. CONSTANTES LEGADAS — @deprecated
+   ------------------------------------------------------------
+   As constantes abaixo pertenciam ao fluxo antigo de 13 etapas.
+
+   Foram MANTIDAS na exportação para evitar quebrar imports em
+   módulos ainda não refatorados (navigation.js, modals.js,
+   personalization.js, index.js, etc.). Não devem ser usadas
+   em código novo.
+
+   - ASSISTANT_MESSAGES: as mensagens do assistente agora vivem
+     em cada step (propriedade `assistantMessage`), definidas em
+     assistant.js.
+   - JOURNEY_TOTAL_BASE_STEPS: o total de etapas agora é dinâmico
+     e derivado de `buildActiveSteps()` em assistant.js. Não é
+     mais uma constante fixa.
+   ============================================================ */
+
+/**
+ * @deprecated desde v2 (microetapas). Use `step.assistantMessage`.
+ */
 export const ASSISTANT_MESSAGES = {
   1: 'Olá! Vamos começar identificando quem está solicitando o serviço. Isso nos ajuda a personalizar a comunicação.',
   2: 'Perfeito! Agora, escolha a categoria principal que melhor representa sua necessidade.',
@@ -574,4 +616,8 @@ export const ASSISTANT_MESSAGES = {
   13: 'Tudo pronto! Confira o resumo inteligente da sua solicitação. Você pode voltar e editar qualquer etapa.'
 };
 
+/**
+ * @deprecated desde v2 (microetapas). O total é calculado
+ * dinamicamente a partir do percurso ativo.
+ */
 export const JOURNEY_TOTAL_BASE_STEPS = 13;
