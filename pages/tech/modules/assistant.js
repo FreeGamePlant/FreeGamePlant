@@ -237,10 +237,13 @@ function getSubcategoryTitle() { return findSubcategoryById(JourneyState.categor
 /* ============================================================
    3. DRAFT
    ============================================================ */
+let submissionSucceeded = false;
 
 const DRAFT_VERSION = 2; // atualizado por causa da nova estrutura
 
 function saveDraft() {
+  if (submissionSucceeded) return;
+
   try {
     const snapshot = { ...JourneyState };
     delete snapshot.files;
@@ -292,7 +295,25 @@ function showDraftBanner(show) {
 }
 
 const debouncedSaveDraft = debounce(() => saveDraft(), 500);
+/* ============================================================
+   3.1. PROTEÇÃO CONTRA RECARREGAMENTO E FECHAMENTO
+   ============================================================ */
 
+function bindDraftLifecycleEvents() {
+
+  // Salva imediatamente quando a página está sendo descarregada.
+  window.addEventListener('pagehide', () => {
+    saveDraft();
+  });
+
+  // Salva quando o navegador coloca a página em segundo plano.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      saveDraft();
+    }
+  });
+
+}
 /* ============================================================
    4. ALERTAS E FEEDBACK
    ============================================================ */
@@ -1739,8 +1760,10 @@ async function handleSubmit() {
     }
     if (nextBtn) nextBtn.innerHTML = '<i class="fas fa-check"></i> Enviado';
 
-    clearDraft();
-    showDraftBanner(false);
+   submissionSucceeded = true;
+   
+   clearDraft();
+   showDraftBanner(false);
 
     setTimeout(() => { resetJourneyState(); closeJourney(); }, 2200);
   } catch (err) {
@@ -1783,6 +1806,8 @@ function resetJourneyState() {
 }
 
 export function openJourney(opts = {}) {
+  submissionSucceeded = false;
+
   const { category, subcategory, reset = false } = opts;
 
   let loaded = false;
@@ -1874,7 +1899,10 @@ let initialized = false;
 
 export function initAssistant() {
   if (initialized) return;
+
   bindStaticEvents();
+  bindDraftLifecycleEvents();
+
   initialized = true;
 }
 
