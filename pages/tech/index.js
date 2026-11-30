@@ -32,7 +32,7 @@ function safeCall(label, fn) {
    ============================================================ */
 
 function bindJourneyTriggers() {
-  const resetStart = () => openJourney({ reset: true });
+  const resetStart = () => openJourney({ reset: false });
 
   $('heroStartBtn')?.addEventListener('click', resetStart);
   $('sideMenuStartBtn')?.addEventListener('click', (e) => {
