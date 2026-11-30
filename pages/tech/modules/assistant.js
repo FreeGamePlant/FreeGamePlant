@@ -1,13 +1,12 @@
 /* ============================================================
-   FGP TECHNOLOGIES — assistant.js
-   Assistente de 13 etapas: renderização, navegação, validação,
-   telefone internacional, rascunho automático e envio ao Forminit.
+   FGP TECHNOLOGIES — assistant.js (REFATORADO)
+   Jornada guiada por microetapas dinâmicas (E1–E38),
+   contador estável, revisão confiável, Forminit preservado.
    ============================================================ */
 
 import {
   CATEGORIES_DB,
   JourneyState,
-  ASSISTANT_MESSAGES,
   JOURNEY_DRAFT_KEY
 } from './state.js';
 
@@ -27,10 +26,10 @@ import {
 
 /* ============================================================
    1. REQUISITOS POR CATEGORIA / SUBCATEGORIA
+   (Preservados integralmente do original)
    ============================================================ */
 
 const REQUIREMENTS_BY_SUBCATEGORY = {
-  /* ---------- APLICATIVOS ---------- */
   'app-android': [
     { id: 'app_purpose', label: 'Qual será a finalidade principal do aplicativo?', type: 'textarea', required: true, placeholder: 'Ex.: agendamento, delivery, catálogo, rede social...' },
     { id: 'app_features', label: 'Quais funcionalidades principais devem existir?', type: 'textarea', placeholder: 'Ex.: login, cadastro, notificações, pagamento...' },
@@ -64,8 +63,6 @@ const REQUIREMENTS_BY_SUBCATEGORY = {
     { id: 'app_integrations', label: 'Será necessário integrar com sistemas externos?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
     { id: 'app_store', label: 'Será necessário publicar nas lojas oficiais?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
   ],
-
-  /* ---------- SITES ---------- */
   'landing-page': [
     { id: 'site_goal', label: 'Qual é o objetivo da landing page?', type: 'textarea', required: true, placeholder: 'Ex.: captar leads, vender produto, divulgar evento...' },
     { id: 'site_sections', label: 'Quais seções devem existir?', type: 'textarea', placeholder: 'Ex.: hero, benefícios, depoimentos, CTA, formulário...' },
@@ -100,8 +97,6 @@ const REQUIREMENTS_BY_SUBCATEGORY = {
     { id: 'webapp_auth', label: 'Será necessário login e área restrita?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
     { id: 'webapp_integrations', label: 'Será necessário integrar com outros sistemas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
   ],
-
-  /* ---------- SISTEMAS ---------- */
   'sistema-gestao': [
     { id: 'sys_process', label: 'Qual processo o sistema deverá organizar?', type: 'textarea', required: true, placeholder: 'Ex.: gestão de clientes, pedidos, estoque...' },
     { id: 'sys_users', label: 'Quantas pessoas utilizarão o sistema?', type: 'text', placeholder: 'Ex.: 5, 20, 100+' },
@@ -132,8 +127,6 @@ const REQUIREMENTS_BY_SUBCATEGORY = {
     { id: 'sys_integrations', label: 'Será necessário integrar com outros sistemas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
     { id: 'sys_local', label: 'O sistema será usado na internet ou localmente?', type: 'radio', options: ['Internet', 'Local', 'Ambos'] }
   ],
-
-  /* ---------- SOLUÇÕES ---------- */
   'identidade-digital': [
     { id: 'brand_goal', label: 'Qual o objetivo da identidade digital?', type: 'textarea', required: true },
     { id: 'brand_deliverables', label: 'O que deve fazer parte da entrega?', type: 'checkboxes', options: ['Logo', 'Paleta de cores', 'Tipografia', 'Materiais gráficos', 'Templates para redes sociais', 'Site institucional'] },
@@ -155,8 +148,6 @@ const REQUIREMENTS_BY_SUBCATEGORY = {
     { id: 'api_data', label: 'Que tipo de dados será trafegado?', type: 'textarea' },
     { id: 'api_frequency', label: 'Frequência esperada da integração', type: 'radio', options: ['Tempo real', 'Agendada', 'Sob demanda'] }
   ],
-
-  /* ---------- BUSINESS ---------- */
   'publicacao-jogos': [
     { id: 'game_name', label: 'Qual é o nome ou título do jogo?', type: 'text', required: true },
     { id: 'game_platform', label: 'Onde o jogo será publicado?', type: 'checkboxes', options: ['Google Play', 'App Store', 'itch.io', 'Steam', 'Outro'] },
@@ -209,10 +200,10 @@ function getRequirementsFor(categoryId, subcategoryId) {
 }
 
 /* ============================================================
-   2. HELPERS LOCAIS
+   2. HELPERS
    ============================================================ */
 
-function $id(id) { return document.getElementById(id); }
+const $id = (id) => document.getElementById(id);
 
 function escapeHtml(str) {
   if (str == null) return '';
@@ -224,9 +215,7 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
-}
+const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
 
 function formatFileSize(bytes) {
   if (!bytes || bytes < 1024) return `${bytes || 0} B`;
@@ -237,35 +226,24 @@ function formatFileSize(bytes) {
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ACCEPTED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
-function validateFile(file) {
-  if (!file) return { ok: false, error: 'Nenhum arquivo selecionado.' };
-  if (file.size > MAX_FILE_SIZE) {
-    return { ok: false, error: `Arquivo muito grande (${formatFileSize(file.size)}). Máximo: 5 MB.` };
-  }
-  if (!ACCEPTED_MIME.includes(file.type)) {
-    return { ok: false, error: 'Formato inválido. Envie JPEG, PNG ou WebP.' };
-  }
-  return { ok: true };
-}
-
 function findCategoryById(id) { return CATEGORIES_DB.find(c => c.id === id) || null; }
 function findSubcategoryById(catId, subId) {
   const cat = findCategoryById(catId);
   return cat ? cat.subcategories.find(s => s.id === subId) || null : null;
 }
+function getCategoryTitle() { return findCategoryById(JourneyState.category)?.title || '—'; }
+function getSubcategoryTitle() { return findSubcategoryById(JourneyState.category, JourneyState.subcategory)?.title || '—'; }
 
 /* ============================================================
-   3. DRAFT — RASCUNHO PERSISTENTE
+   3. DRAFT
    ============================================================ */
 
-const DRAFT_VERSION = 1;
+const DRAFT_VERSION = 2; // atualizado por causa da nova estrutura
 
 function saveDraft() {
   try {
     const snapshot = { ...JourneyState };
-    // File não é serializável — não pode ir para o localStorage
     delete snapshot.files;
-    // Guarda apenas um marcador para avisar o usuário depois
     snapshot._hadFiles = (JourneyState.files || []).length > 0;
     snapshot._version = DRAFT_VERSION;
     snapshot._savedAt = Date.now();
@@ -276,14 +254,12 @@ function saveDraft() {
 }
 
 function hasMeaningfulDraft(draft) {
-  if (!draft || draft._version !== DRAFT_VERSION) return false;
+  if (!draft) return false;
+  // Aceita rascunhos antigos (v1) fazendo migração suave
+  if (draft._version !== DRAFT_VERSION && draft._version !== 1) return false;
   return Boolean(
-    draft.clientType ||
-    draft.clientEmail ||
-    draft.clientName ||
-    draft.companyName ||
-    draft.category ||
-    draft.projectName
+    draft.clientType || draft.clientEmail || draft.clientName ||
+    draft.companyName || draft.category || draft.projectName
   );
 }
 
@@ -296,467 +272,34 @@ function loadDraft() {
     if (key in JourneyState) JourneyState[key] = draft[key];
   });
 
-  // Arquivos não sobrevivem ao localStorage
   JourneyState.files = [];
-
-  // Compatibilidade com telefone
   if (!JourneyState.clientPhoneCountry) JourneyState.clientPhoneCountry = '55';
   if (!JourneyState.clientPhoneNational) JourneyState.clientPhoneNational = '';
 
-  // Aviso discreto se havia arquivos no rascunho anterior
   if (draft._hadFiles) {
     setTimeout(() => showFileError(
       'Seu rascunho tinha arquivos anexados, mas eles não foram salvos por segurança. Anexe-os novamente antes de enviar.'
     ), 400);
   }
-
   return true;
 }
 
-function clearDraft() {
-  safeRemove(JOURNEY_DRAFT_KEY);
-}
+const clearDraft = () => safeRemove(JOURNEY_DRAFT_KEY);
 
 function showDraftBanner(show) {
   const banner = $id('journeyDraftBanner');
   if (banner) banner.style.display = show ? '' : 'none';
 }
 
-const debouncedSaveDraft = debounce(() => {
-  try { collectStepState(JourneyState.step); } catch (_) {}
-  saveDraft();
-}, 500);
+const debouncedSaveDraft = debounce(() => saveDraft(), 500);
 
 /* ============================================================
-   4. ETAPAS ATIVAS E PROGRESSO
-   ============================================================ */
-
-function getActiveSteps() {
-  const steps = [1, 2, 3];
-
-  const sub = findSubcategoryById(JourneyState.category, JourneyState.subcategory);
-  if (sub && Array.isArray(sub.projectTypes) && sub.projectTypes.length > 0) {
-    steps.push(4);
-  }
-
-  steps.push(5, 6);
-
-  const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
-  if (reqs.length > 0) steps.push(7);
-
-  steps.push(8, 9, 10, 11, 12, 13);
-  return steps;
-}
-
-function updateProgressUI() {
-  const fill = $id('journeyProgressFill');
-  const text = $id('journeyProgressText');
-  if (!fill || !text) return;
-
-  const active = getActiveSteps();
-  const idx = active.indexOf(JourneyState.step);
-  const total = active.length;
-  const pos = idx >= 0 ? idx + 1 : 1;
-
-  text.textContent = `Etapa ${pos} de ${total}`;
-  fill.style.width = `${(pos / total) * 100}%`;
-}
-
-function updateAssistantMessage() {
-  const bubble = $id('journeyAssistantText');
-  if (!bubble) return;
-  bubble.textContent = ASSISTANT_MESSAGES[JourneyState.step] || 'Vamos continuar.';
-}
-
-/* ============================================================
-   5. NAVEGAÇÃO
-   ============================================================ */
-
-function showStep(stepNumber) {
-  document.querySelectorAll('#journeyContent .journey-step').forEach(el => {
-    el.style.display = 'none';
-  });
-  const el = document.querySelector(`#journeyContent .journey-step[data-step="${stepNumber}"]`);
-  if (el) el.style.display = '';
-}
-
-function goToStep(stepNumber) {
-  JourneyState.step = stepNumber;
-  showStep(stepNumber);
-  updateProgressUI();
-  updateAssistantMessage();
-  syncStateToStep(stepNumber);
-  updateFooterButtons();
-  scrollJourneyToTop();
-  // Save after each navigation
-  saveDraft();
-}
-
-function scrollJourneyToTop() {
-  const content = $id('journeyContent');
-  if (content) content.scrollTop = 0;
-}
-
-function goNext() {
-  if (!validateStep(JourneyState.step)) return;
-  collectStepState(JourneyState.step);
-
-  const active = getActiveSteps();
-  const idx = active.indexOf(JourneyState.step);
-  if (idx < 0 || idx >= active.length - 1) return;
-  goToStep(active[idx + 1]);
-}
-
-function goPrev() {
-  const active = getActiveSteps();
-  const idx = active.indexOf(JourneyState.step);
-  if (idx <= 0) return;
-  goToStep(active[idx - 1]);
-}
-
-function updateFooterButtons() {
-  const backBtn = $id('journeyBackBtn');
-  const nextBtn = $id('journeyNextBtn');
-  if (!backBtn || !nextBtn) return;
-
-  const active = getActiveSteps();
-  const idx = active.indexOf(JourneyState.step);
-
-  backBtn.style.display = idx > 0 ? '' : 'none';
-
-  const isLast = idx === active.length - 1;
-  nextBtn.innerHTML = isLast
-    ? '<i class="fas fa-paper-plane"></i> Enviar solicitação'
-    : 'Continuar <i class="fas fa-arrow-right"></i>';
-}
-
-/* ============================================================
-   6. SINCRONIZAÇÃO ESTADO ↔ DOM
-   ============================================================ */
-
-function syncStateToStep(step) {
-  switch (step) {
-    case 1: syncStep1StateToDom(); break;
-    case 2: renderCategories(); break;
-    case 3: renderServices(); break;
-    case 4: renderProjectTypes(); break;
-    case 5: syncStep5StateToDom(); break;
-    case 6: syncStep6StateToDom(); break;
-    case 7: renderRequirements(); break;
-    case 8: syncStep8StateToDom(); break;
-    case 9: syncStep9StateToDom(); break;
-    case 10: syncStep10StateToDom(); break;
-    case 11: syncStep11StateToDom(); break;
-    case 12: syncStep12StateToDom(); break;
-    case 13: renderReview(); break;
-  }
-}
-
-function collectStepState(step) {
-  switch (step) {
-    case 1: collectStep1(); break;
-    case 5: collectStep5(); break;
-    case 6: collectStep6(); break;
-    case 7: collectStep7(); break;
-    case 8: collectStep8(); break;
-    case 9: collectStep9(); break;
-    case 10: collectStep10(); break;
-    case 11: collectStep11(); break;
-    case 12: collectStep12(); break;
-  }
-}
-
-/* ---------- Etapa 1 ---------- */
-function syncStep1StateToDom() {
-  document.querySelectorAll('#journeyClientTypeGrid .journey-card').forEach(card => {
-    card.classList.toggle('selected', card.dataset.clientType === JourneyState.clientType);
-  });
-
-  const indF = $id('journeyIndividualFields');
-  const coF = $id('journeyCompanyFields');
-  if (indF) indF.style.display = JourneyState.clientType === 'individual' ? '' : 'none';
-  if (coF) coF.style.display = JourneyState.clientType === 'company' ? '' : 'none';
-
-  if ($id('journeyClientName')) $id('journeyClientName').value = JourneyState.clientName || '';
-  if ($id('journeyClientEmail')) $id('journeyClientEmail').value = JourneyState.clientEmail || '';
-  if ($id('journeyCompanyName')) $id('journeyCompanyName').value = JourneyState.companyName || '';
-  if ($id('journeyContactName')) $id('journeyContactName').value = JourneyState.contactName || '';
-  if ($id('journeyCompanyEmail')) $id('journeyCompanyEmail').value = JourneyState.clientEmail || '';
-  if ($id('journeyCompanySegment')) $id('journeyCompanySegment').value = JourneyState.companySegment || '';
-
-  // Telefone: sincroniza os dois grupos (individual + empresa)
-  syncPhoneInputs();
-}
-
-function collectStep1() {
-  if (JourneyState.clientType === 'individual') {
-    JourneyState.clientName = ($id('journeyClientName')?.value || '').trim();
-    JourneyState.clientEmail = ($id('journeyClientEmail')?.value || '').trim();
-    JourneyState.companyName = '';
-    JourneyState.contactName = '';
-    JourneyState.companySegment = '';
-    // clientPhone* já são atualizados pelos listeners de telefone
-  } else if (JourneyState.clientType === 'company') {
-    JourneyState.companyName = ($id('journeyCompanyName')?.value || '').trim();
-    JourneyState.contactName = ($id('journeyContactName')?.value || '').trim();
-    JourneyState.clientEmail = ($id('journeyCompanyEmail')?.value || '').trim();
-    JourneyState.companySegment = ($id('journeyCompanySegment')?.value || '').trim();
-    JourneyState.clientName = '';
-  }
-}
-
-/* ---------- Etapa 5 ---------- */
-function syncStep5StateToDom() {
-  if ($id('journeyProjectName')) $id('journeyProjectName').value = JourneyState.projectName || '';
-  if ($id('journeyProjectContext')) $id('journeyProjectContext').value = JourneyState.projectContext || '';
-  if ($id('journeyProjectProblem')) $id('journeyProjectProblem').value = JourneyState.projectProblem || '';
-  if ($id('journeyProjectObjective')) $id('journeyProjectObjective').value = JourneyState.projectObjective || '';
-  if ($id('journeyExpectedResult')) $id('journeyExpectedResult').value = JourneyState.expectedResult || '';
-}
-
-function collectStep5() {
-  JourneyState.projectName = ($id('journeyProjectName')?.value || '').trim();
-  JourneyState.projectContext = ($id('journeyProjectContext')?.value || '').trim();
-  JourneyState.projectProblem = ($id('journeyProjectProblem')?.value || '').trim();
-  JourneyState.projectObjective = ($id('journeyProjectObjective')?.value || '').trim();
-  JourneyState.expectedResult = ($id('journeyExpectedResult')?.value || '').trim();
-}
-
-/* ---------- Etapa 6 ---------- */
-function syncStep6StateToDom() {
-  if ($id('journeyTargetAudience')) $id('journeyTargetAudience').value = JourneyState.targetAudience || '';
-  if ($id('journeyAudienceAction')) $id('journeyAudienceAction').value = JourneyState.audienceAction || '';
-}
-
-function collectStep6() {
-  JourneyState.targetAudience = ($id('journeyTargetAudience')?.value || '').trim();
-  JourneyState.audienceAction = ($id('journeyAudienceAction')?.value || '').trim();
-}
-
-/* ---------- Etapa 7 ---------- */
-function renderRequirements() {
-  const container = $id('journeyRequirementsContainer');
-  if (!container) return;
-
-  const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
-  if (reqs.length === 0) {
-    container.innerHTML = '<p class="journey-hint"><i class="fas fa-info-circle"></i> Não há requisitos técnicos específicos para este serviço. Continue para as próximas etapas.</p>';
-    return;
-  }
-
-  container.innerHTML = reqs.map(r => renderRequirementField(r)).join('');
-  reqs.forEach(r => restoreRequirementValue(r));
-  reqs.forEach(r => bindRequirementEvents(r));
-}
-
-function renderRequirementField(req) {
-  const id = `req_${req.id}`;
-  const requiredStar = req.required ? ' <span class="required">*</span>' : '';
-  const placeholder = req.placeholder ? `placeholder="${escapeHtml(req.placeholder)}"` : '';
-
-  if (req.type === 'textarea') {
-    return `
-      <div class="journey-form-group">
-        <label for="${id}">${escapeHtml(req.label)}${requiredStar}</label>
-        <textarea id="${id}" class="journey-textarea" data-req-id="${escapeHtml(req.id)}" rows="3" maxlength="1500" ${placeholder}></textarea>
-      </div>`;
-  }
-  if (req.type === 'text') {
-    return `
-      <div class="journey-form-group">
-        <label for="${id}">${escapeHtml(req.label)}${requiredStar}</label>
-        <input type="text" id="${id}" class="journey-input" data-req-id="${escapeHtml(req.id)}" maxlength="300" ${placeholder} />
-      </div>`;
-  }
-  if (req.type === 'radio') {
-    const opts = (req.options || []).map(o =>
-      `<label class="journey-radio">
-         <input type="radio" name="${id}" data-req-id="${escapeHtml(req.id)}" value="${escapeHtml(o)}" />
-         ${escapeHtml(o)}
-       </label>`).join('');
-    return `
-      <div class="journey-form-group">
-        <label>${escapeHtml(req.label)}${requiredStar}</label>
-        <div class="journey-radio-group">${opts}</div>
-      </div>`;
-  }
-  if (req.type === 'checkboxes') {
-    const opts = (req.options || []).map(o =>
-      `<label class="journey-checkbox">
-         <input type="checkbox" name="${id}" data-req-id="${escapeHtml(req.id)}" value="${escapeHtml(o)}" />
-         ${escapeHtml(o)}
-       </label>`).join('');
-    return `
-      <div class="journey-form-group">
-        <label>${escapeHtml(req.label)}${requiredStar}</label>
-        <div class="journey-checkbox-grid">${opts}</div>
-      </div>`;
-  }
-  return '';
-}
-
-function restoreRequirementValue(req) {
-  const val = JourneyState.requirements[req.id];
-  if (req.type === 'textarea' || req.type === 'text') {
-    const el = document.querySelector(`[data-req-id="${req.id}"]`);
-    if (el && val != null) el.value = val;
-    return;
-  }
-  if (req.type === 'radio') {
-    if (val == null) return;
-    document.querySelectorAll(`input[type="radio"][data-req-id="${req.id}"]`).forEach(i => {
-      i.checked = i.value === val;
-    });
-    return;
-  }
-  if (req.type === 'checkboxes') {
-    const arr = Array.isArray(val) ? val : [];
-    document.querySelectorAll(`input[type="checkbox"][data-req-id="${req.id}"]`).forEach(i => {
-      i.checked = arr.includes(i.value);
-    });
-  }
-}
-
-function bindRequirementEvents(req) {
-  if (req.type === 'radio') {
-    document.querySelectorAll(`input[type="radio"][data-req-id="${req.id}"]`).forEach(i => {
-      i.addEventListener('change', () => {
-        if (i.checked) JourneyState.requirements[req.id] = i.value;
-      });
-    });
-    return;
-  }
-  if (req.type === 'checkboxes') {
-    if (!Array.isArray(JourneyState.requirements[req.id])) {
-      JourneyState.requirements[req.id] = [];
-    }
-    document.querySelectorAll(`input[type="checkbox"][data-req-id="${req.id}"]`).forEach(i => {
-      i.addEventListener('change', () => {
-        const arr = JourneyState.requirements[req.id];
-        if (i.checked) {
-          if (!arr.includes(i.value)) arr.push(i.value);
-        } else {
-          const idx = arr.indexOf(i.value);
-          if (idx >= 0) arr.splice(idx, 1);
-        }
-      });
-    });
-    return;
-  }
-  const el = document.querySelector(`[data-req-id="${req.id}"]`);
-  if (!el) return;
-  el.addEventListener('input', () => {
-    JourneyState.requirements[req.id] = el.value.trim();
-  });
-}
-
-function collectStep7() {
-  const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
-  reqs.forEach(req => {
-    const v = JourneyState.requirements[req.id];
-    if (typeof v === 'string') JourneyState.requirements[req.id] = v.trim();
-  });
-}
-
-/* ---------- Etapa 8 ---------- */
-function syncStep8StateToDom() {
-  document.querySelectorAll('input[name="hasVisualIdentity"]').forEach(r => {
-    r.checked = r.value === JourneyState.hasVisualIdentity;
-  });
-  if ($id('journeyBrandColors')) $id('journeyBrandColors').value = JourneyState.brandColors || '';
-  if ($id('journeyReferences')) $id('journeyReferences').value = JourneyState.references || '';
-  if ($id('journeyElementsToAvoid')) $id('journeyElementsToAvoid').value = JourneyState.elementsToAvoid || '';
-}
-
-function collectStep8() {
-  const hv = document.querySelector('input[name="hasVisualIdentity"]:checked');
-  JourneyState.hasVisualIdentity = hv ? hv.value : null;
-  JourneyState.brandColors = ($id('journeyBrandColors')?.value || '').trim();
-  JourneyState.references = ($id('journeyReferences')?.value || '').trim();
-  JourneyState.elementsToAvoid = ($id('journeyElementsToAvoid')?.value || '').trim();
-}
-
-/* ---------- Etapa 9 ---------- */
-function syncStep9StateToDom() {
-  const arr = Array.isArray(JourneyState.availableResources) ? JourneyState.availableResources : [];
-  document.querySelectorAll('#journeyResourcesGrid input[type="checkbox"]').forEach(i => {
-    i.checked = arr.includes(i.value);
-  });
-  document.querySelectorAll('input[name="needsContentCreation"]').forEach(r => {
-    r.checked = r.value === JourneyState.needsContentCreation;
-  });
-}
-
-function collectStep9() {
-  const res = [];
-  document.querySelectorAll('#journeyResourcesGrid input[type="checkbox"]:checked').forEach(i => res.push(i.value));
-  JourneyState.availableResources = res;
-
-  const ncc = document.querySelector('input[name="needsContentCreation"]:checked');
-  JourneyState.needsContentCreation = ncc ? ncc.value : null;
-}
-
-/* ---------- Etapa 10 ---------- */
-function syncStep10StateToDom() {
-  document.querySelectorAll('input[name="hasDomain"]').forEach(r => r.checked = r.value === JourneyState.hasDomain);
-  document.querySelectorAll('input[name="hasHosting"]').forEach(r => r.checked = r.value === JourneyState.hasHosting);
-  document.querySelectorAll('input[name="needsIntegrations"]').forEach(r => r.checked = r.value === JourneyState.needsIntegrations);
-  if ($id('journeyIntegrationDetails')) $id('journeyIntegrationDetails').value = JourneyState.integrationDetails || '';
-}
-
-function collectStep10() {
-  const d = document.querySelector('input[name="hasDomain"]:checked');
-  const h = document.querySelector('input[name="hasHosting"]:checked');
-  const i = document.querySelector('input[name="needsIntegrations"]:checked');
-  JourneyState.hasDomain = d ? d.value : null;
-  JourneyState.hasHosting = h ? h.value : null;
-  JourneyState.needsIntegrations = i ? i.value : null;
-  JourneyState.integrationDetails = ($id('journeyIntegrationDetails')?.value || '').trim();
-}
-
-/* ---------- Etapa 11 ---------- */
-function syncStep11StateToDom() {
-  document.querySelectorAll('input[name="deadlineType"]').forEach(r => {
-    r.checked = r.value === JourneyState.deadlineType;
-  });
-  const dateGroup = $id('journeyDeadlineDateGroup');
-  if (dateGroup) dateGroup.style.display = JourneyState.deadlineType === 'especifica' ? '' : 'none';
-  if ($id('journeyDeadlineDate')) $id('journeyDeadlineDate').value = JourneyState.deadlineDate || '';
-  if ($id('journeyPriority')) $id('journeyPriority').value = JourneyState.priority || '';
-}
-
-function collectStep11() {
-  const dt = document.querySelector('input[name="deadlineType"]:checked');
-  JourneyState.deadlineType = dt ? dt.value : null;
-  JourneyState.deadlineDate = ($id('journeyDeadlineDate')?.value || '').trim();
-  JourneyState.priority = ($id('journeyPriority')?.value || '').trim();
-}
-
-/* ---------- Etapa 12 ---------- */
-function syncStep12StateToDom() {
-  document.querySelectorAll('#journeyPaymentGrid .journey-card').forEach(c => {
-    c.classList.toggle('selected', c.dataset.payment === JourneyState.payment);
-  });
-  document.querySelectorAll('#journeyMaintenanceGrid .journey-card').forEach(c => {
-    c.classList.toggle('selected', c.dataset.maintenance === JourneyState.maintenance);
-  });
-  if ($id('journeyCommercialObservations')) {
-    $id('journeyCommercialObservations').value = JourneyState.commercialObservations || '';
-  }
-}
-
-function collectStep12() {
-  JourneyState.commercialObservations = ($id('journeyCommercialObservations')?.value || '').trim();
-}
-
-/* ============================================================
-   7. VALIDAÇÃO
+   4. ALERTAS E FEEDBACK
    ============================================================ */
 
 function clearStepErrors() {
   const alert = $id('journeyAlert');
   if (alert) { alert.textContent = ''; alert.classList.remove('visible'); }
-  document.querySelectorAll('#journeyContent .journey-field-error').forEach(el => el.classList.remove('visible'));
 }
 
 function showStepError(msg) {
@@ -764,273 +307,1230 @@ function showStepError(msg) {
   if (alert) { alert.textContent = msg; alert.classList.add('visible'); }
 }
 
-function validateStep(step) {
-  clearStepErrors();
-  switch (step) {
-    case 1: return validateStep1();
-    case 2: return validateStep2();
-    case 3: return validateStep3();
-    case 4: return validateStep4();
-    case 5: return validateStep5();
-    case 6: return validateStep6();
-    case 7: return validateStep7();
-    case 12: return validateStep12();
-    default: return true;
-  }
-}
-
-function validateStep1() {
-  if (!JourneyState.clientType) {
-    showStepError('Selecione se você é pessoa física ou empresa.');
-    return false;
-  }
-  if (JourneyState.clientType === 'individual') {
-    const name = ($id('journeyClientName')?.value || '').trim();
-    const email = ($id('journeyClientEmail')?.value || '').trim();
-    if (!name) {
-      $id('journeyClientNameError')?.classList.add('visible');
-      showStepError('Informe seu nome completo.');
-      return false;
-    }
-    if (!email || !isValidEmail(email)) {
-      $id('journeyClientEmailError')?.classList.add('visible');
-      showStepError('Informe um e-mail válido.');
-      return false;
-    }
-  } else {
-    const co = ($id('journeyCompanyName')?.value || '').trim();
-    const ct = ($id('journeyContactName')?.value || '').trim();
-    const em = ($id('journeyCompanyEmail')?.value || '').trim();
-    if (!co) {
-      $id('journeyCompanyNameError')?.classList.add('visible');
-      showStepError('Informe o nome da empresa.');
-      return false;
-    }
-    if (!ct) {
-      $id('journeyContactNameError')?.classList.add('visible');
-      showStepError('Informe o nome do responsável.');
-      return false;
-    }
-    if (!em || !isValidEmail(em)) {
-      $id('journeyCompanyEmailError')?.classList.add('visible');
-      showStepError('Informe um e-mail válido.');
-      return false;
-    }
-  }
-  return true;
-}
-
-function validateStep2() {
-  if (!JourneyState.category) { showStepError('Selecione uma categoria.'); return false; }
-  return true;
-}
-function validateStep3() {
-  if (!JourneyState.subcategory) { showStepError('Selecione um serviço.'); return false; }
-  return true;
-}
-function validateStep4() {
-  if (!JourneyState.projectType) { showStepError('Selecione o tipo de projeto.'); return false; }
-  return true;
-}
-function validateStep5() {
-  const name = ($id('journeyProjectName')?.value || '').trim();
-  const prob = ($id('journeyProjectProblem')?.value || '').trim();
-  if (!name) {
-    $id('journeyProjectNameError')?.classList.add('visible');
-    showStepError('Informe um nome para o projeto.');
-    return false;
-  }
-  if (!prob) {
-    $id('journeyProjectProblemError')?.classList.add('visible');
-    showStepError('Descreva o problema a ser resolvido.');
-    return false;
-  }
-  return true;
-}
-function validateStep6() {
-  const t = ($id('journeyTargetAudience')?.value || '').trim();
-  if (!t) {
-    $id('journeyTargetAudienceError')?.classList.add('visible');
-    showStepError('Descreva o público-alvo.');
-    return false;
-  }
-  return true;
-}
-function validateStep7() {
-  const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
-  collectStep7();
-  for (const req of reqs) {
-    if (!req.required) continue;
-    const v = JourneyState.requirements[req.id];
-    const empty = v == null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
-    if (empty) { showStepError(`Responda: ${req.label}`); return false; }
-  }
-  return true;
-}
-function validateStep12() {
-  if (!JourneyState.payment) { showStepError('Selecione a forma de pagamento da produção.'); return false; }
-  return true;
+function showFileError(msg) {
+  const err = $id('journeyFileError');
+  if (!err) return;
+  err.textContent = msg || '';
+  err.classList.toggle('visible', Boolean(msg));
 }
 
 /* ============================================================
-   8. RENDERIZAÇÃO — ETAPAS 2, 3, 4
+   5. STEP FACTORY — helpers para reduzir boilerplate
    ============================================================ */
 
-function renderCategories() {
-  const grid = $id('journeyCategoriesGrid');
-  if (!grid) return;
+function makeStep({ id, section, title, desc, render, validate, assistantMessage }) {
+  return {
+    id,
+    section,
+    title,
+    desc,
+    assistantMessage: assistantMessage || desc,
+    render,
+    validate: validate || (() => true)
+  };
+}
 
-  grid.innerHTML = CATEGORIES_DB.map(cat => `
-    <button class="journey-card ${JourneyState.category === cat.id ? 'selected' : ''}"
-            data-category="${escapeHtml(cat.id)}" type="button">
-      <div class="journey-card-icon"><i class="fas ${escapeHtml(cat.icon)}"></i></div>
-      <div class="journey-card-title">${escapeHtml(cat.title)}</div>
-      <div class="journey-card-desc">${escapeHtml(cat.description)}</div>
-    </button>
-  `).join('');
+function stepShell(title, desc, bodyHtml, extraClass = '') {
+  return `
+    <h2 class="journey-step-title">${escapeHtml(title)}</h2>
+    <p class="journey-step-desc">${escapeHtml(desc || '')}</p>
+    <div class="journey-step-body ${extraClass}">${bodyHtml}</div>
+  `;
+}
 
-  grid.querySelectorAll('.journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.category = card.dataset.category;
-      JourneyState.subcategory = null;
-      JourneyState.projectType = '';
-      JourneyState.requirements = {};
-      renderCategories();
-    });
+function fieldError(id) {
+  return `<span class="journey-field-error" id="${id}"><i class="fas fa-circle-exclamation"></i> Preencha este campo.</span>`;
+}
+
+/* ---- Factories específicas ---- */
+
+function radioStep({ id, section, title, desc, stateKey, options, required = false, assistantMessage }) {
+  return makeStep({
+    id, section, title, desc, assistantMessage,
+    render(container) {
+      const optsHtml = options.map(o => {
+        const value = typeof o === 'string' ? o : o.value;
+        const label = typeof o === 'string' ? o : o.label;
+        const checked = JourneyState[stateKey] === value ? 'checked' : '';
+        return `<label class="journey-radio">
+          <input type="radio" name="${id}" value="${escapeHtml(value)}" ${checked} />
+          <span>${escapeHtml(label)}</span>
+        </label>`;
+      }).join('');
+
+      container.innerHTML = stepShell(title, desc, `
+        <div class="journey-form-group">
+          <div class="journey-radio-group">${optsHtml}</div>
+        </div>
+      `);
+
+      container.querySelectorAll(`input[name="${id}"]`).forEach(r => {
+        r.addEventListener('change', () => {
+          JourneyState[stateKey] = r.value;
+          saveDraft();
+        });
+      });
+    },
+    validate() {
+      if (required && !JourneyState[stateKey]) {
+        showStepError('Por favor, selecione uma opção para continuar.');
+        return false;
+      }
+      return true;
+    }
   });
 }
 
-function renderServices() {
-  const grid = $id('journeyServicesGrid');
-  if (!grid) return;
-  const cat = findCategoryById(JourneyState.category);
-  if (!cat) { grid.innerHTML = '<p class="journey-hint">Selecione uma categoria primeiro.</p>'; return; }
-
-  grid.innerHTML = cat.subcategories.map(sub => `
-    <button class="journey-card ${JourneyState.subcategory === sub.id ? 'selected' : ''}"
-            data-subcategory="${escapeHtml(sub.id)}" type="button">
-      <div class="journey-card-icon"><i class="fas ${escapeHtml(sub.icon)}"></i></div>
-      <div class="journey-card-title">${escapeHtml(sub.title)}</div>
-      <div class="journey-card-desc">${escapeHtml(sub.description)}</div>
-    </button>
-  `).join('');
-
-  grid.querySelectorAll('.journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.subcategory = card.dataset.subcategory;
-      JourneyState.projectType = '';
-      JourneyState.requirements = {};
-      renderServices();
-    });
+function textStep({ id, section, title, desc, stateKey, required = false, placeholder = '', maxlength = 300, type = 'text', assistantMessage }) {
+  return makeStep({
+    id, section, title, desc, assistantMessage,
+    render(container) {
+      container.innerHTML = stepShell(title, desc, `
+        <div class="journey-form-group">
+          <label for="${id}">${escapeHtml(title)}${required ? ' <span class="required">*</span>' : ''}</label>
+          <input type="${type}" id="${id}" class="journey-input" maxlength="${maxlength}"
+                 placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(JourneyState[stateKey] || '')}" />
+          ${required ? fieldError(id + 'Error') : ''}
+        </div>
+      `);
+      const el = container.querySelector(`#${id}`);
+      el?.addEventListener('input', () => {
+        JourneyState[stateKey] = el.value.trim();
+        debouncedSaveDraft();
+      });
+    },
+    validate() {
+      if (required && !String(JourneyState[stateKey] || '').trim()) {
+        showStepError('Este campo é obrigatório.');
+        return false;
+      }
+      return true;
+    }
   });
 }
 
-function renderProjectTypes() {
-  const grid = $id('journeyTypesGrid');
-  if (!grid) return;
+function textareaStep({ id, section, title, desc, stateKey, required = false, placeholder = '', maxlength = 1500, rows = 3, assistantMessage }) {
+  return makeStep({
+    id, section, title, desc, assistantMessage,
+    render(container) {
+      container.innerHTML = stepShell(title, desc, `
+        <div class="journey-form-group">
+          <label for="${id}">${escapeHtml(title)}${required ? ' <span class="required">*</span>' : ''}</label>
+          <textarea id="${id}" class="journey-textarea" rows="${rows}" maxlength="${maxlength}"
+                    placeholder="${escapeHtml(placeholder)}">${escapeHtml(JourneyState[stateKey] || '')}</textarea>
+          ${required ? fieldError(id + 'Error') : ''}
+        </div>
+      `);
+      const el = container.querySelector(`#${id}`);
+      el?.addEventListener('input', () => {
+        JourneyState[stateKey] = el.value.trim();
+        debouncedSaveDraft();
+      });
+    },
+    validate() {
+      if (required && !String(JourneyState[stateKey] || '').trim()) {
+        showStepError('Este campo é obrigatório.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function checkboxGroupStep({ id, section, title, desc, stateKey, options, assistantMessage }) {
+  return makeStep({
+    id, section, title, desc, assistantMessage,
+    render(container) {
+      const arr = Array.isArray(JourneyState[stateKey]) ? JourneyState[stateKey] : [];
+      const optsHtml = options.map(o => {
+        const checked = arr.includes(o) ? 'checked' : '';
+        return `<label class="journey-checkbox">
+          <input type="checkbox" value="${escapeHtml(o)}" ${checked} />
+          <span>${escapeHtml(o)}</span>
+        </label>`;
+      }).join('');
+
+      container.innerHTML = stepShell(title, desc, `
+        <div class="journey-form-group">
+          <div class="journey-checkbox-grid" id="${id}Grid">${optsHtml}</div>
+        </div>
+      `);
+
+      container.querySelectorAll(`#${id}Grid input[type="checkbox"]`).forEach(cb => {
+        cb.addEventListener('change', () => {
+          const selected = [];
+          container.querySelectorAll(`#${id}Grid input[type="checkbox"]:checked`).forEach(c => selected.push(c.value));
+          JourneyState[stateKey] = selected;
+          saveDraft();
+        });
+      });
+    }
+  });
+}
+
+/* ============================================================
+   6. BUILDERS DE MICROETAPAS (E1–E38)
+   ============================================================ */
+
+function buildClientTypeStep() {
+  return makeStep({
+    id: 'client_type',
+    section: 'Identificação',
+    title: 'Quem está solicitando?',
+    desc: 'Selecione o tipo de solicitante para personalizarmos o atendimento.',
+    assistantMessage: 'Vamos começar identificando quem está solicitando o serviço.',
+    render(container) {
+      container.innerHTML = stepShell(
+        'Quem está solicitando?',
+        'Selecione o tipo de solicitante para personalizarmos o atendimento.',
+        `<div class="journey-cards-grid" id="journeyClientTypeGrid">
+          <button class="journey-card ${JourneyState.clientType === 'individual' ? 'selected' : ''}" data-client-type="individual" type="button">
+            <div class="journey-card-icon"><i class="fas fa-user"></i></div>
+            <div class="journey-card-title">Pessoa física</div>
+            <div class="journey-card-desc">Nome completo, e-mail e telefone.</div>
+          </button>
+          <button class="journey-card ${JourneyState.clientType === 'company' ? 'selected' : ''}" data-client-type="company" type="button">
+            <div class="journey-card-icon"><i class="fas fa-building"></i></div>
+            <div class="journey-card-title">Empresa ou organização</div>
+            <div class="journey-card-desc">Razão social, responsável, e-mail, telefone e segmento.</div>
+          </button>
+        </div>`
+      );
+      container.querySelectorAll('[data-client-type]').forEach(card => {
+        card.addEventListener('click', () => {
+          JourneyState.clientType = card.dataset.clientType;
+          container.querySelectorAll('[data-client-type]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+        });
+      });
+    },
+    validate() {
+      if (!JourneyState.clientType) {
+        showStepError('Selecione se você é pessoa física ou empresa.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function buildClientIdentityStep() {
+  return makeStep({
+    id: 'client_identity',
+    section: 'Identificação',
+    title: 'Identificação',
+    desc: 'Preencha seus dados.',
+    assistantMessage: 'Agora, identifique-se.',
+    render(container) {
+      const isCompany = JourneyState.clientType === 'company';
+      const html = isCompany ? `
+        <div class="journey-form-group">
+          <label for="journeyCompanyName">Nome da empresa / organização <span class="required">*</span></label>
+          <input type="text" id="journeyCompanyName" class="journey-input" maxlength="150"
+                 placeholder="Razão social ou nome fantasia" value="${escapeHtml(JourneyState.companyName || '')}" />
+          ${fieldError('journeyCompanyNameError')}
+        </div>
+        <div class="journey-form-group">
+          <label for="journeyContactName">Nome do responsável <span class="required">*</span></label>
+          <input type="text" id="journeyContactName" class="journey-input" maxlength="120"
+                 placeholder="Pessoa de contato" value="${escapeHtml(JourneyState.contactName || '')}" />
+          ${fieldError('journeyContactNameError')}
+        </div>
+        <div class="journey-form-group">
+          <label for="journeyCompanySegment">Segmento de atuação</label>
+          <input type="text" id="journeyCompanySegment" class="journey-input" maxlength="120"
+                 placeholder="Ex.: tecnologia, saúde, educação..."
+                 value="${escapeHtml(JourneyState.companySegment || '')}" />
+        </div>
+      ` : `
+        <div class="journey-form-group">
+          <label for="journeyClientName">Nome completo <span class="required">*</span></label>
+          <input type="text" id="journeyClientName" class="journey-input" maxlength="120"
+                 placeholder="Seu nome completo" value="${escapeHtml(JourneyState.clientName || '')}" />
+          ${fieldError('journeyClientNameError')}
+        </div>
+      `;
+
+      container.innerHTML = stepShell('Identificação', isCompany ? 'Sobre a empresa e o responsável.' : 'Seu nome completo.', html);
+
+      const bind = (id, key) => {
+        const el = container.querySelector(`#${id}`);
+        el?.addEventListener('input', () => {
+          JourneyState[key] = el.value.trim();
+          debouncedSaveDraft();
+        });
+      };
+      if (isCompany) {
+        bind('journeyCompanyName', 'companyName');
+        bind('journeyContactName', 'contactName');
+        bind('journeyCompanySegment', 'companySegment');
+      } else {
+        bind('journeyClientName', 'clientName');
+      }
+    },
+    validate() {
+      if (JourneyState.clientType === 'company') {
+        if (!String(JourneyState.companyName || '').trim()) {
+          showStepError('Informe o nome da empresa.'); return false;
+        }
+        if (!String(JourneyState.contactName || '').trim()) {
+          showStepError('Informe o nome do responsável.'); return false;
+        }
+      } else {
+        if (!String(JourneyState.clientName || '').trim()) {
+          showStepError('Informe seu nome completo.'); return false;
+        }
+      }
+      return true;
+    }
+  });
+}
+
+function buildClientEmailStep() {
+  return textStep({
+    id: 'client_email',
+    section: 'Identificação',
+    title: 'E-mail de contato',
+    desc: 'Usaremos este e-mail para retornar sua solicitação.',
+    stateKey: 'clientEmail',
+    required: true,
+    placeholder: 'seu@email.com',
+    type: 'email',
+    maxlength: 150,
+    assistantMessage: 'Qual é o melhor e-mail para contato?'
+  });
+}
+
+function buildClientPhoneStep() {
+  return makeStep({
+    id: 'client_phone',
+    section: 'Identificação',
+    title: 'Telefone / WhatsApp',
+    desc: 'Opcional. Recomendamos informar para agilizar o contato.',
+    assistantMessage: 'Deseja informar um telefone para contato? (opcional)',
+    render(container) {
+      const country = JourneyState.clientPhoneCountry || '55';
+      const national = JourneyState.clientPhoneNational || '';
+      const countryObj = getCountryByCode(country);
+
+      const countryOptions = [
+        ['55', '🇧🇷 +55'], ['1', '🇺🇸 +1'], ['351', '🇵🇹 +351'], ['54', '🇦🇷 +54'],
+        ['56', '🇨🇱 +56'], ['57', '🇨🇴 +57'], ['52', '🇲🇽 +52'], ['44', '🇬🇧 +44'],
+        ['49', '🇩🇪 +49'], ['33', '🇫🇷 +33'], ['34', '🇪🇸 +34'], ['39', '🇮🇹 +39'],
+        ['81', '🇯🇵 +81'], ['86', '🇨🇳 +86'], ['91', '🇮🇳 +91'], ['61', '🇦🇺 +61']
+      ].map(([v, l]) => `<option value="${v}" ${v === country ? 'selected' : ''}>${l}</option>`).join('');
+
+      container.innerHTML = stepShell(
+        'Telefone / WhatsApp',
+        'Informe seu telefone com código do país. A formatação é automática.',
+        `<div class="journey-form-group">
+          <label for="journeyClientPhoneNational">Telefone / WhatsApp <span class="optional">(opcional)</span></label>
+          <div class="journey-phone-group">
+            <select id="journeyClientPhoneCountry" class="journey-phone-country" aria-label="Código do país">${countryOptions}</select>
+            <input type="tel" id="journeyClientPhoneNational" class="journey-input journey-phone-input"
+                   inputmode="numeric" maxlength="20"
+                   placeholder="${escapeHtml(countryObj.example)}"
+                   value="${escapeHtml(formatPhone(national, country))}" />
+          </div>
+          <span class="journey-hint"><i class="fas fa-info-circle"></i> Digite apenas os números.</span>
+        </div>`
+      );
+
+      const countryEl = container.querySelector('#journeyClientPhoneCountry');
+      const nationalEl = container.querySelector('#journeyClientPhoneNational');
+
+      const applyMask = () => {
+        const cc = countryEl.value;
+        const countryData = getCountryByCode(cc);
+        const digits = extractDigits(nationalEl.value).slice(0, countryData.nationalDigits);
+        const formatted = formatPhone(digits, cc);
+        if (nationalEl.value !== formatted) nationalEl.value = formatted;
+        nationalEl.placeholder = countryData.example;
+        JourneyState.clientPhoneCountry = cc;
+        JourneyState.clientPhoneNational = digits;
+        JourneyState.clientPhone = composePhone(digits, cc);
+      };
+
+      nationalEl.addEventListener('input', () => { applyMask(); debouncedSaveDraft(); });
+      countryEl.addEventListener('change', () => { applyMask(); saveDraft(); });
+    }
+  });
+}
+
+function buildCategoryStep() {
+  return makeStep({
+    id: 'category',
+    section: 'Serviço',
+    title: 'Escolha uma categoria',
+    desc: 'Selecione o tipo de serviço que mais combina com o que você procura.',
+    assistantMessage: 'Qual categoria de serviço você procura?',
+    render(container) {
+      const cards = CATEGORIES_DB.map(cat => `
+        <button class="journey-card ${JourneyState.category === cat.id ? 'selected' : ''}"
+                data-category="${escapeHtml(cat.id)}" type="button">
+          <div class="journey-card-icon"><i class="fas ${escapeHtml(cat.icon || 'fa-layer-group')}"></i></div>
+          <div class="journey-card-title">${escapeHtml(cat.title)}</div>
+          <div class="journey-card-desc">${escapeHtml(cat.description || '')}</div>
+        </button>`).join('');
+
+      container.innerHTML = stepShell(
+        'Escolha uma categoria',
+        'Selecione o tipo de serviço que mais combina com o que você procura.',
+        `<div class="journey-cards-grid" id="journeyCategoriesGrid">${cards}</div>`
+      );
+
+      container.querySelectorAll('[data-category]').forEach(card => {
+        card.addEventListener('click', () => {
+          const newCat = card.dataset.category;
+          if (JourneyState.category !== newCat) {
+            JourneyState.category = newCat;
+            JourneyState.subcategory = null;
+            JourneyState.projectType = '';
+            JourneyState.requirements = {};
+          }
+          container.querySelectorAll('[data-category]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+        });
+      });
+    },
+    validate() {
+      if (!JourneyState.category) {
+        showStepError('Selecione uma categoria.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function buildServiceStep() {
+  return makeStep({
+    id: 'service',
+    section: 'Serviço',
+    title: 'Escolha um serviço',
+    desc: 'Estas são as opções disponíveis na categoria selecionada.',
+    assistantMessage: 'Agora, escolha o serviço específico dentro da categoria.',
+    render(container) {
+      const cat = findCategoryById(JourneyState.category);
+      if (!cat) {
+        container.innerHTML = stepShell('Escolha um serviço', 'Selecione uma categoria primeiro.', '<p class="journey-hint">Volte e escolha uma categoria.</p>');
+        return;
+      }
+      const cards = cat.subcategories.map(sub => `
+        <button class="journey-card ${JourneyState.subcategory === sub.id ? 'selected' : ''}"
+                data-subcategory="${escapeHtml(sub.id)}" type="button">
+          <div class="journey-card-icon"><i class="fas ${escapeHtml(sub.icon || 'fa-diagram-project')}"></i></div>
+          <div class="journey-card-title">${escapeHtml(sub.title)}</div>
+          <div class="journey-card-desc">${escapeHtml(sub.description || '')}</div>
+        </button>`).join('');
+
+      container.innerHTML = stepShell(
+        'Escolha um serviço',
+        'Estas são as opções disponíveis na categoria selecionada.',
+        `<div class="journey-cards-grid" id="journeyServicesGrid">${cards}</div>`
+      );
+
+      container.querySelectorAll('[data-subcategory]').forEach(card => {
+        card.addEventListener('click', () => {
+          const newSub = card.dataset.subcategory;
+          if (JourneyState.subcategory !== newSub) {
+            JourneyState.subcategory = newSub;
+            JourneyState.projectType = '';
+            JourneyState.requirements = {};
+          }
+          container.querySelectorAll('[data-subcategory]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+          // Recalcula total agora que sabemos a subcategoria
+          updateProgressUI();
+        });
+      });
+    },
+    validate() {
+      if (!JourneyState.subcategory) {
+        showStepError('Selecione um serviço.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function buildProjectTypeStep() {
+  return makeStep({
+    id: 'project_type',
+    section: 'Serviço',
+    title: 'Qual o tipo de projeto?',
+    desc: 'Escolha a modalidade que melhor descreve sua necessidade.',
+    assistantMessage: 'Qual tipo de projeto se encaixa melhor?',
+    render(container) {
+      const sub = findSubcategoryById(JourneyState.category, JourneyState.subcategory);
+      const types = sub?.projectTypes || [];
+      const cards = types.map(t => `
+        <button class="journey-card ${JourneyState.projectType === t ? 'selected' : ''}"
+                data-project-type="${escapeHtml(t)}" type="button">
+          <div class="journey-card-icon"><i class="fas fa-diagram-project"></i></div>
+          <div class="journey-card-title">${escapeHtml(t)}</div>
+        </button>`).join('');
+
+      container.innerHTML = stepShell(
+        'Qual o tipo de projeto?',
+        'Escolha a modalidade que melhor descreve sua necessidade.',
+        `<div class="journey-cards-grid" id="journeyTypesGrid">${cards}</div>`
+      );
+
+      container.querySelectorAll('[data-project-type]').forEach(card => {
+        card.addEventListener('click', () => {
+          JourneyState.projectType = card.dataset.projectType;
+          container.querySelectorAll('[data-project-type]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+        });
+      });
+    },
+    validate() {
+      if (!JourneyState.projectType) {
+        showStepError('Selecione o tipo de projeto.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function buildRequirementStep(req) {
+  const stateKey = `requirements.${req.id}`;
+  const getVal = () => JourneyState.requirements?.[req.id];
+
+  return makeStep({
+    id: `req_${req.id}`,
+    section: 'Requisitos',
+    title: req.label,
+    desc: 'Pergunta específica para o seu tipo de projeto.',
+    assistantMessage: 'Detalhe um pouco mais sobre os requisitos.',
+    render(container) {
+      const star = req.required ? ' <span class="required">*</span>' : '';
+      const placeholder = req.placeholder ? escapeHtml(req.placeholder) : '';
+      const val = getVal();
+
+      let body = '';
+      if (req.type === 'textarea') {
+        body = `<div class="journey-form-group">
+          <textarea id="req_${req.id}" class="journey-textarea" rows="3" maxlength="1500"
+                    placeholder="${placeholder}">${escapeHtml(val || '')}</textarea>
+        </div>`;
+      } else if (req.type === 'text') {
+        body = `<div class="journey-form-group">
+          <input type="text" id="req_${req.id}" class="journey-input" maxlength="300"
+                 placeholder="${placeholder}" value="${escapeHtml(val || '')}" />
+        </div>`;
+      } else if (req.type === 'radio') {
+        const opts = (req.options || []).map(o => {
+          const checked = val === o ? 'checked' : '';
+          return `<label class="journey-radio">
+            <input type="radio" name="req_${req.id}" value="${escapeHtml(o)}" ${checked} />
+            <span>${escapeHtml(o)}</span>
+          </label>`;
+        }).join('');
+        body = `<div class="journey-form-group"><div class="journey-radio-group">${opts}</div></div>`;
+      } else if (req.type === 'checkboxes') {
+        const arr = Array.isArray(val) ? val : [];
+        const opts = (req.options || []).map(o => {
+          const checked = arr.includes(o) ? 'checked' : '';
+          return `<label class="journey-checkbox">
+            <input type="checkbox" value="${escapeHtml(o)}" ${checked} />
+            <span>${escapeHtml(o)}</span>
+          </label>`;
+        }).join('');
+        body = `<div class="journey-form-group"><div class="journey-checkbox-grid">${opts}</div></div>`;
+      }
+
+      container.innerHTML = stepShell(req.label, '', body);
+      // remove título duplicado (já está no stepShell)
+      const titleEl = container.querySelector('.journey-step-title');
+      if (titleEl) titleEl.innerHTML = escapeHtml(req.label) + star;
+
+      const getReq = (k) => {
+        if (!JourneyState.requirements) JourneyState.requirements = {};
+        if (!(k in JourneyState.requirements)) JourneyState.requirements[k] = req.type === 'checkboxes' ? [] : '';
+        return JourneyState.requirements;
+      };
+
+      if (req.type === 'textarea' || req.type === 'text') {
+        const el = container.querySelector(`#req_${req.id}`);
+        el?.addEventListener('input', () => {
+          const r = getReq(req.id);
+          r[req.id] = el.value.trim();
+          debouncedSaveDraft();
+        });
+      } else if (req.type === 'radio') {
+        container.querySelectorAll(`input[name="req_${req.id}"]`).forEach(r => {
+          r.addEventListener('change', () => {
+            if (r.checked) {
+              const rd = getReq(req.id);
+              rd[req.id] = r.value;
+              saveDraft();
+            }
+          });
+        });
+      } else if (req.type === 'checkboxes') {
+        const rd = getReq(req.id);
+        if (!Array.isArray(rd[req.id])) rd[req.id] = [];
+        container.querySelectorAll(`input[type="checkbox"]`).forEach(cb => {
+          cb.addEventListener('change', () => {
+            const arr = rd[req.id];
+            if (cb.checked) { if (!arr.includes(cb.value)) arr.push(cb.value); }
+            else { const i = arr.indexOf(cb.value); if (i >= 0) arr.splice(i, 1); }
+            saveDraft();
+          });
+        });
+      }
+    },
+    validate() {
+      if (!req.required) return true;
+      const v = getVal();
+      const empty = v == null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
+      if (empty) {
+        showStepError('Responda esta pergunta para continuar.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+/* ---- E23–E37: Identidade, Conteúdo, Infraestrutura, Prazo, Comercial ---- */
+
+const buildVisualIdentityStep = () => radioStep({
+  id: 'has_visual_identity', section: 'Identidade visual',
+  title: 'O projeto já possui identidade visual?',
+  desc: 'Logo, cores e tipografia definidos.',
+  stateKey: 'hasVisualIdentity',
+  options: [
+    { value: 'sim', label: 'Sim' },
+    { value: 'nao', label: 'Não' },
+    { value: 'parcial', label: 'Parcialmente' }
+  ],
+  assistantMessage: 'Vamos falar sobre a aparência visual do projeto.'
+});
+
+const buildBrandColorsStep = () => textStep({
+  id: 'brand_colors', section: 'Identidade visual',
+  title: 'Existem cores específicas?',
+  desc: 'Descreva as cores que devem ser usadas ou evitadas.',
+  stateKey: 'brandColors', placeholder: 'Ex.: azul, branco, dourado...',
+  maxlength: 200
+});
+
+const buildReferencesStep = () => textareaStep({
+  id: 'references', section: 'Identidade visual',
+  title: 'Referências visuais',
+  desc: 'Cole links ou descreva referências de sites, apps, jogos.',
+  stateKey: 'references', placeholder: 'Ex.: gosto do estilo do app X, do site Y...',
+  maxlength: 1000
+});
+
+const buildElementsToAvoidStep = () => textareaStep({
+  id: 'elements_to_avoid', section: 'Identidade visual',
+  title: 'Elementos que devem ser evitados',
+  desc: 'O que não deve aparecer no projeto.',
+  stateKey: 'elementsToAvoid', placeholder: 'Ex.: cores escuras, animações excessivas...',
+  maxlength: 1000
+});
+
+const buildResourcesStep = () => checkboxGroupStep({
+  id: 'resources', section: 'Conteúdo',
+  title: 'Recursos disponíveis',
+  desc: 'O que você já possui?',
+  stateKey: 'availableResources',
+  options: ['Textos', 'Logotipo', 'Fotografias', 'Ilustrações', 'Documentos', 'Banco de dados', 'Código-fonte', 'Roteiros', 'Referências']
+});
+
+const buildNeedsContentCreationStep = () => radioStep({
+  id: 'needs_content_creation', section: 'Conteúdo',
+  title: 'A FGP precisará produzir os materiais ausentes?',
+  desc: 'Considerando o que você já possui.',
+  stateKey: 'needsContentCreation',
+  options: [
+    { value: 'sim', label: 'Sim' },
+    { value: 'nao', label: 'Não' },
+    { value: 'parcial', label: 'Parcialmente' }
+  ]
+});
+
+const buildHasDomainStep = () => radioStep({
+  id: 'has_domain', section: 'Infraestrutura',
+  title: 'O projeto já possui domínio?',
+  desc: 'Ex.: meusite.com.br',
+  stateKey: 'hasDomain',
+  options: [{ value: 'sim', label: 'Sim' }, { value: 'nao', label: 'Não' }]
+});
+
+const buildHasHostingStep = () => radioStep({
+  id: 'has_hosting', section: 'Infraestrutura',
+  title: 'O projeto já possui hospedagem?',
+  desc: 'Servidor ou serviço de hospedagem configurado.',
+  stateKey: 'hasHosting',
+  options: [{ value: 'sim', label: 'Sim' }, { value: 'nao', label: 'Não' }]
+});
+
+const buildNeedsIntegrationsStep = () => radioStep({
+  id: 'needs_integrations', section: 'Infraestrutura',
+  title: 'Será necessário integrar com outros sistemas?',
+  desc: 'APIs, ERPs, gateways de pagamento, etc.',
+  stateKey: 'needsIntegrations',
+  options: [{ value: 'sim', label: 'Sim' }, { value: 'nao', label: 'Não' }]
+});
+
+const buildIntegrationDetailsStep = () => textareaStep({
+  id: 'integration_details', section: 'Infraestrutura',
+  title: 'Detalhes das integrações',
+  desc: 'Quais sistemas devem ser integrados e por quê?',
+  stateKey: 'integrationDetails',
+  placeholder: 'Ex.: integração com sistema de pagamento, ERP, redes sociais...',
+  maxlength: 1000
+});
+
+function buildDeadlineTypeStep() {
+  return makeStep({
+    id: 'deadline_type',
+    section: 'Prazo',
+    title: 'Qual é a sua expectativa de prazo?',
+    desc: 'A FGP avaliará a viabilidade após analisar o escopo.',
+    assistantMessage: 'Qual sua expectativa de prazo?',
+    render(container) {
+      const options = [
+        { value: 'flexivel', label: 'Flexível' },
+        { value: 'asap', label: 'O quanto antes' },
+        { value: 'especifica', label: 'Data específica' },
+        { value: 'indefinido', label: 'Ainda não defini' }
+      ];
+      const optsHtml = options.map(o => `
+        <label class="journey-radio">
+          <input type="radio" name="deadlineType" value="${o.value}" ${JourneyState.deadlineType === o.value ? 'checked' : ''} />
+          <span>${o.label}</span>
+        </label>`).join('');
+
+      const showDate = JourneyState.deadlineType === 'especifica';
+      container.innerHTML = stepShell(
+        'Qual é a sua expectativa de prazo?',
+        'A FGP avaliará a viabilidade do prazo após analisar o escopo.',
+        `<div class="journey-form-group"><div class="journey-radio-group">${optsHtml}</div></div>
+         <div class="journey-form-group" id="journeyDeadlineDateGroup" style="display:${showDate ? '' : 'none'};">
+           <label for="journeyDeadlineDate">Data desejada</label>
+           <input type="date" id="journeyDeadlineDate" class="journey-input" value="${escapeHtml(JourneyState.deadlineDate || '')}" />
+         </div>`
+      );
+
+      container.querySelectorAll('input[name="deadlineType"]').forEach(r => {
+        r.addEventListener('change', () => {
+          JourneyState.deadlineType = r.value;
+          const dg = container.querySelector('#journeyDeadlineDateGroup');
+          if (dg) dg.style.display = r.value === 'especifica' ? '' : 'none';
+          saveDraft();
+        });
+      });
+      container.querySelector('#journeyDeadlineDate')?.addEventListener('change', (e) => {
+        JourneyState.deadlineDate = e.target.value;
+        saveDraft();
+      });
+    }
+  });
+}
+
+const buildPriorityStep = () => radioStep({
+  id: 'priority', section: 'Prazo',
+  title: 'Qual a prioridade do projeto?',
+  desc: 'Sua expectativa (não é uma garantia de atendimento).',
+  stateKey: 'priority',
+  options: [
+    { value: 'baixa', label: 'Baixa' },
+    { value: 'normal', label: 'Normal' },
+    { value: 'alta', label: 'Alta' },
+    { value: 'urgente', label: 'Urgente' }
+  ]
+});
+
+function buildPaymentStep() {
+  return makeStep({
+    id: 'payment',
+    section: 'Comercial',
+    title: 'Pagamento da produção',
+    desc: 'Como prefere estruturar o investimento de desenvolvimento?',
+    assistantMessage: 'Vamos às preferências comerciais.',
+    render(container) {
+      container.innerHTML = stepShell(
+        'Pagamento da produção',
+        'Escolha a modalidade de pagamento do investimento de desenvolvimento.',
+        `<div class="journey-cards-grid" id="journeyPaymentGrid">
+          <button class="journey-card ${JourneyState.payment === 'À vista' ? 'selected' : ''}" data-payment="À vista" type="button">
+            <div class="journey-card-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="journey-card-title">À vista</div>
+            <div class="journey-card-desc">Pagamento integral do investimento de desenvolvimento.</div>
+          </button>
+          <button class="journey-card ${JourneyState.payment === 'Parcelado' ? 'selected' : ''}" data-payment="Parcelado" type="button">
+            <div class="journey-card-icon"><i class="fas fa-calendar-days"></i></div>
+            <div class="journey-card-title">Parcelado</div>
+            <div class="journey-card-desc">Pagamento dividido em parcelas conforme a proposta.</div>
+          </button>
+        </div>`
+      );
+      container.querySelectorAll('[data-payment]').forEach(card => {
+        card.addEventListener('click', () => {
+          JourneyState.payment = card.dataset.payment;
+          container.querySelectorAll('[data-payment]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+        });
+      });
+    },
+    validate() {
+      if (!JourneyState.payment) {
+        showStepError('Selecione a forma de pagamento da produção.');
+        return false;
+      }
+      return true;
+    }
+  });
+}
+
+function buildMaintenanceStep() {
+  return makeStep({
+    id: 'maintenance',
+    section: 'Comercial',
+    title: 'Manutenção',
+    desc: 'Deseja incluir um plano de manutenção?',
+    render(container) {
+      container.innerHTML = stepShell(
+        'Manutenção',
+        'A manutenção é opcional e independente do investimento de desenvolvimento.',
+        `<div class="journey-cards-grid" id="journeyMaintenanceGrid">
+          <button class="journey-card ${JourneyState.maintenance === 'Mensal' ? 'selected' : ''}" data-maintenance="Mensal" type="button">
+            <div class="journey-card-icon"><i class="fas fa-calendar"></i></div>
+            <div class="journey-card-title">Plano mensal</div>
+            <div class="journey-card-desc">Recorrente mensal, maior flexibilidade.</div>
+          </button>
+          <button class="journey-card ${JourneyState.maintenance === 'Anual' ? 'selected' : ''}" data-maintenance="Anual" type="button">
+            <div class="journey-card-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="journey-card-title">Plano anual</div>
+            <div class="journey-card-desc">12 meses antecipados, desconto de 5% a 10% quando aplicável.</div>
+          </button>
+          <button class="journey-card ${JourneyState.maintenance === 'Não desejo contratar agora' ? 'selected' : ''}" data-maintenance="Não desejo contratar agora" type="button">
+            <div class="journey-card-icon"><i class="fas fa-circle-xmark"></i></div>
+            <div class="journey-card-title">Não contratar agora</div>
+            <div class="journey-card-desc">Solicite o orçamento sem manutenção inicialmente.</div>
+          </button>
+        </div>`
+      );
+      container.querySelectorAll('[data-maintenance]').forEach(card => {
+        card.addEventListener('click', () => {
+          JourneyState.maintenance = card.dataset.maintenance;
+          container.querySelectorAll('[data-maintenance]').forEach(c => c.classList.toggle('selected', c === card));
+          saveDraft();
+        });
+      });
+    }
+  });
+}
+
+const buildCommercialObservationsStep = () => textareaStep({
+  id: 'commercial_observations', section: 'Comercial',
+  title: 'Observações comerciais',
+  desc: 'Alguma condição ou dúvida que gostaria de discutir?',
+  stateKey: 'commercialObservations',
+  placeholder: 'Escreva aqui se necessário...',
+  maxlength: 1000
+});
+
+/* ---- E38: Revisão ---- */
+
+function buildReviewStep() {
+  return makeStep({
+    id: 'review',
+    section: 'Revisão',
+    title: 'Revisão do pedido',
+    desc: 'Confira suas escolhas antes de enviar.',
+    assistantMessage: 'Confira suas respostas antes de enviar.',
+    render(container) {
+      container.innerHTML = stepShell(
+        'Revisão do pedido',
+        'Confira suas escolhas. Use "Editar" para voltar a qualquer etapa.',
+        `<div class="journey-review" id="journeyReviewSummary"></div>
+         <div class="journey-form-group">
+           <label>Anexos <span class="optional">(opcional · até 5 imagens)</span></label>
+           <div class="journey-upload-area" id="journeyUploadArea" role="button" tabindex="0">
+             <i class="fas fa-cloud-arrow-up journey-upload-icon"></i>
+             <p>Clique para selecionar arquivos</p>
+             <p class="journey-formats">JPEG, PNG ou WebP · máx. 5 MB cada · até 5 arquivos</p>
+           </div>
+           <input type="file" id="journeyFileInput" class="file-input-hidden"
+                  accept="image/jpeg,image/png,image/webp" multiple />
+           <ul class="journey-files-list" id="journeyFilesList"></ul>
+           <span class="journey-field-error" id="journeyFileError"></span>
+         </div>
+         <div class="journey-external-notice">
+           <i class="fas fa-circle-info"></i>
+           <p>Alguns projetos podem exigir serviços de fornecedores externos. Custos separados na proposta.</p>
+         </div>
+         <div class="journey-submit-feedback" id="journeySubmitFeedback"></div>`
+      );
+      renderReviewSummary(container);
+      renderFilesList(container);
+      setupFilesUpload(container);
+    }
+  });
+}
+
+/* ============================================================
+   7. CONSTRUÇÃO DO PERCURSO ATIVO
+   ============================================================ */
+
+function buildActiveSteps() {
+  const steps = [];
+
+  // Bloco A — Identificação
+  steps.push(buildClientTypeStep());
+  steps.push(buildClientIdentityStep());
+  steps.push(buildClientEmailStep());
+  steps.push(buildClientPhoneStep());
+
+  // Bloco B — Serviço
+  steps.push(buildCategoryStep());
+  steps.push(buildServiceStep());
+
   const sub = findSubcategoryById(JourneyState.category, JourneyState.subcategory);
-  if (!sub || !Array.isArray(sub.projectTypes) || sub.projectTypes.length === 0) {
-    grid.innerHTML = '<p class="journey-hint">Esta opção não exige a escolha de um tipo específico.</p>';
+  if (sub && Array.isArray(sub.projectTypes) && sub.projectTypes.length > 0) {
+    steps.push(buildProjectTypeStep());
+  }
+
+  // Bloco C — Projeto
+  steps.push(textStep({
+    id: 'project_name', section: 'Projeto',
+    title: 'Nome do projeto', desc: 'Como você chama essa ideia?',
+    stateKey: 'projectName', required: true,
+    placeholder: 'Ex.: App de agendamento para meu salão', maxlength: 150,
+    assistantMessage: 'Sobre o seu projeto — não precisa usar termos técnicos.'
+  }));
+  steps.push(textareaStep({
+    id: 'project_context', section: 'Projeto',
+    title: 'Contexto da necessidade', desc: 'O que motivou a busca por este projeto?',
+    stateKey: 'projectContext', maxlength: 1000,
+    placeholder: 'O que aconteceu que fez você procurar esta solução?'
+  }));
+  steps.push(textareaStep({
+    id: 'project_problem', section: 'Projeto',
+    title: 'Qual problema precisa ser resolvido?', desc: 'Descreva a situação atual.',
+    stateKey: 'projectProblem', required: true, maxlength: 1500,
+    placeholder: 'Descreva a situação atual e o problema a ser solucionado.'
+  }));
+  steps.push(textareaStep({
+    id: 'project_objective', section: 'Projeto',
+    title: 'Objetivo principal', desc: 'O que você espera alcançar?',
+    stateKey: 'projectObjective', maxlength: 1000,
+    placeholder: 'O que você espera alcançar com este projeto?'
+  }));
+  steps.push(textareaStep({
+    id: 'expected_result', section: 'Projeto',
+    title: 'Resultado esperado', desc: 'Como você imagina o projeto pronto?',
+    stateKey: 'expectedResult', maxlength: 1000,
+    placeholder: 'Descreva o resultado final desejado.'
+  }));
+  steps.push(textareaStep({
+    id: 'target_audience', section: 'Projeto',
+    title: 'Quem utilizará ou acessará o projeto?', desc: 'Descreva o público-alvo.',
+    stateKey: 'targetAudience', required: true, maxlength: 1000,
+    placeholder: 'Ex.: clientes da minha empresa, funcionários, estudantes...'
+  }));
+  steps.push(textareaStep({
+    id: 'audience_action', section: 'Projeto',
+    title: 'O que se espera que essas pessoas façam?', desc: 'Qual a ação desejada?',
+    stateKey: 'audienceAction', maxlength: 1000,
+    placeholder: 'Ex.: comprar, agendar, consultar informações...'
+  }));
+
+  // Bloco D — Requisitos (dinâmicos por subcategoria)
+  const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
+  reqs.forEach(req => steps.push(buildRequirementStep(req)));
+
+  // Bloco E — Identidade visual
+  steps.push(buildVisualIdentityStep());
+  steps.push(buildBrandColorsStep());
+  steps.push(buildReferencesStep());
+  steps.push(buildElementsToAvoidStep());
+
+  // Bloco F — Conteúdo
+  steps.push(buildResourcesStep());
+  steps.push(buildNeedsContentCreationStep());
+
+  // Bloco G — Infraestrutura
+  steps.push(buildHasDomainStep());
+  steps.push(buildHasHostingStep());
+  steps.push(buildNeedsIntegrationsStep());
+  steps.push(buildIntegrationDetailsStep());
+
+  // Bloco H — Prazo (data fundida no tipo)
+  steps.push(buildDeadlineTypeStep());
+  steps.push(buildPriorityStep());
+
+  // Bloco I — Comercial
+  steps.push(buildPaymentStep());
+  steps.push(buildMaintenanceStep());
+  steps.push(buildCommercialObservationsStep());
+
+  // Bloco J — Revisão
+  steps.push(buildReviewStep());
+
+  return steps;
+}
+
+/* ============================================================
+   8. NAVEGAÇÃO
+   ============================================================ */
+
+let currentSteps = [];
+
+function getCurrentStep() {
+  return currentSteps[JourneyState.step] || null;
+}
+
+function renderCurrentStep() {
+  const container = $id('journeyContent');
+  const step = getCurrentStep();
+  if (!container || !step) return;
+
+  container.innerHTML = '';
+  clearStepErrors();
+  try {
+    step.render(container);
+  } catch (err) {
+    console.error('[FGP][assistant] Erro ao renderizar etapa:', step.id, err);
+    container.innerHTML = `<p class="journey-hint">Erro ao carregar esta etapa. Volte e tente novamente.</p>`;
+  }
+}
+
+function updateProgressUI() {
+  const fill = $id('journeyProgressFill');
+  const text = $id('journeyProgressText');
+  if (!fill || !text) return;
+
+  const idx = JourneyState.step;
+  const total = currentSteps.length;
+  const totalKnown = Boolean(JourneyState.category && JourneyState.subcategory);
+
+  if (totalKnown && total > 0) {
+    const pos = idx + 1;
+    text.textContent = `Etapa ${pos} de ${total}`;
+    fill.style.width = `${(pos / total) * 100}%`;
+  } else {
+    text.textContent = `Etapa ${idx + 1}`;
+    fill.style.width = `${((idx + 1) / Math.max(currentSteps.length, 1)) * 100}%`;
+  }
+}
+
+function updateAssistantMessage() {
+  const bubble = $id('journeyAssistantText');
+  const step = getCurrentStep();
+  if (bubble && step) bubble.textContent = step.assistantMessage || 'Vamos continuar.';
+}
+
+function updateFooterButtons() {
+  const backBtn = $id('journeyBackBtn');
+  const nextBtn = $id('journeyNextBtn');
+  if (!backBtn || !nextBtn) return;
+
+  const idx = JourneyState.step;
+  const isFirst = idx === 0;
+  const isLast = idx === currentSteps.length - 1;
+  const step = getCurrentStep();
+
+  backBtn.style.display = isFirst ? 'none' : '';
+
+  if (step?.id === 'review') {
+    nextBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar solicitação';
+  } else if (isLast) {
+    nextBtn.innerHTML = '<i class="fas fa-check"></i> Finalizar';
+  } else {
+    nextBtn.innerHTML = 'Continuar <i class="fas fa-arrow-right"></i>';
+  }
+}
+
+function renderAll() {
+  renderCurrentStep();
+  updateProgressUI();
+  updateAssistantMessage();
+  updateFooterButtons();
+  scrollJourneyToTop();
+}
+
+function navigateTo(index) {
+  if (index < 0 || index >= currentSteps.length) return;
+  JourneyState.step = index;
+  saveDraft();
+  renderAll();
+}
+
+function goNext() {
+  const step = getCurrentStep();
+  if (!step) return;
+  if (!step.validate()) return;
+  if (JourneyState.step >= currentSteps.length - 1) {
+    handleSubmit();
     return;
   }
-  grid.innerHTML = sub.projectTypes.map(t => `
-    <button class="journey-card ${JourneyState.projectType === t ? 'selected' : ''}"
-            data-project-type="${escapeHtml(t)}" type="button">
-      <div class="journey-card-icon"><i class="fas fa-diagram-project"></i></div>
-      <div class="journey-card-title">${escapeHtml(t)}</div>
-    </button>
-  `).join('');
+  navigateTo(JourneyState.step + 1);
+}
 
-  grid.querySelectorAll('.journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.projectType = card.dataset.projectType;
-      grid.querySelectorAll('.journey-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-    });
-  });
+function goPrev() {
+  if (JourneyState.step <= 0) return;
+  navigateTo(JourneyState.step - 1);
+}
+
+function goToStepId(id) {
+  const idx = currentSteps.findIndex(s => s.id === id);
+  if (idx >= 0) navigateTo(idx);
+}
+
+function scrollJourneyToTop() {
+  const content = $id('journeyContent');
+  if (content) content.scrollTop = 0;
+}
+
+/**
+ * Reconstrói a lista de etapas ativas.
+ * Chamado sempre que uma escolha altera o conjunto de etapas aplicáveis
+ * (client_type, category, subcategory). Preserva o ID da etapa atual
+ * para evitar saltos indesejados.
+ */
+function rebuildStepList() {
+  const currentId = getCurrentStep()?.id;
+  currentSteps = buildActiveSteps();
+
+  if (currentId) {
+    const newIdx = currentSteps.findIndex(s => s.id === currentId);
+    if (newIdx >= 0) {
+      JourneyState.step = newIdx;
+    } else {
+      JourneyState.step = Math.min(JourneyState.step, currentSteps.length - 1);
+    }
+  } else {
+    JourneyState.step = 0;
+  }
 }
 
 /* ============================================================
-   9. REVISÃO
+   9. REVISÃO (fonte da verdade: JourneyState)
    ============================================================ */
 
-function getCategoryTitle() { return findCategoryById(JourneyState.category)?.title || '—'; }
-function getSubcategoryTitle() { return findSubcategoryById(JourneyState.category, JourneyState.subcategory)?.title || '—'; }
-
-function renderReview() {
-  const container = $id('journeyReviewSummary');
-  if (!container) return;
+function renderReviewSummary(container) {
+  const root = container.querySelector('#journeyReviewSummary');
+  if (!root) return;
 
   const sections = [
-    renderReviewSection('Dados do solicitante', 1, [
-      ['Tipo', JourneyState.clientType === 'company' ? 'Empresa' : 'Pessoa física'],
-      ['Nome', JourneyState.clientType === 'company' ? JourneyState.companyName : JourneyState.clientName],
-      ['Responsável', JourneyState.contactName],
-      ['E-mail', JourneyState.clientEmail],
-      ['Telefone', JourneyState.clientPhone],
-      ['Segmento', JourneyState.companySegment]
-    ]),
-    renderReviewSection('Identificação do projeto', 5, [
-      ['Nome do projeto', JourneyState.projectName],
-      ['Contexto', JourneyState.projectContext],
-      ['Problema', JourneyState.projectProblem],
-      ['Objetivo', JourneyState.projectObjective],
-      ['Resultado esperado', JourneyState.expectedResult]
-    ]),
-    renderReviewSection('Categoria e tipo de serviço', 2, [
-      ['Categoria', getCategoryTitle()],
-      ['Serviço', getSubcategoryTitle()],
-      ['Tipo de projeto', JourneyState.projectType]
-    ]),
-    renderReviewSection('Objetivo e público-alvo', 6, [
-      ['Público-alvo', JourneyState.targetAudience],
-      ['Ação esperada', JourneyState.audienceAction]
-    ]),
-    renderReviewSection('Requisitos e funcionalidades', 7, buildRequirementsRows()),
-    renderReviewSection('Identidade visual e referências', 8, [
-      ['Identidade visual', formatYesNo(JourneyState.hasVisualIdentity)],
-      ['Cores', JourneyState.brandColors],
-      ['Referências', JourneyState.references],
-      ['Evitar', JourneyState.elementsToAvoid]
-    ]),
-    renderReviewSection('Materiais disponíveis', 9, [
-      ['Recursos', (JourneyState.availableResources || []).join(', ')],
-      ['FGP deve produzir', formatYesNo(JourneyState.needsContentCreation)]
-    ]),
-    renderReviewSection('Infraestrutura e integrações', 10, [
-      ['Domínio', formatYesNo(JourneyState.hasDomain)],
-      ['Hospedagem', formatYesNo(JourneyState.hasHosting)],
-      ['Integrações', formatYesNo(JourneyState.needsIntegrations)],
-      ['Detalhes', JourneyState.integrationDetails]
-    ]),
-    renderReviewSection('Prazo desejado', 11, [
-      ['Tipo de prazo', formatDeadline(JourneyState.deadlineType)],
-      ['Data', JourneyState.deadlineDate],
-      ['Prioridade', JourneyState.priority]
-    ]),
-    renderReviewSection('Preferências comerciais', 12, [
-      ['Pagamento', JourneyState.payment],
-      ['Manutenção', JourneyState.maintenance],
-      ['Observações', JourneyState.commercialObservations]
-    ]),                                 // ← vírgula adicionada
-    renderReviewSection('Anexos', 13, [
-      ['Arquivos', (JourneyState.files || []).map(f => f.name).join(', ')]
-    ])
+    {
+      title: 'Dados do solicitante',
+      stepId: 'client_type',
+      rows: [
+        ['Tipo', JourneyState.clientType === 'company' ? 'Empresa' : JourneyState.clientType === 'individual' ? 'Pessoa física' : null],
+        ['Nome', JourneyState.clientType === 'company' ? JourneyState.companyName : JourneyState.clientName],
+        ['Responsável', JourneyState.contactName],
+        ['E-mail', JourneyState.clientEmail],
+        ['Telefone', JourneyState.clientPhone],
+        ['Segmento', JourneyState.companySegment]
+      ]
+    },
+    {
+      title: 'Categoria e serviço',
+      stepId: 'category',
+      rows: [
+        ['Categoria', getCategoryTitle()],
+        ['Serviço', getSubcategoryTitle()],
+        ['Tipo de projeto', JourneyState.projectType]
+      ]
+    },
+    {
+      title: 'Identificação do projeto',
+      stepId: 'project_name',
+      rows: [
+        ['Nome do projeto', JourneyState.projectName],
+        ['Contexto', JourneyState.projectContext],
+        ['Problema', JourneyState.projectProblem],
+        ['Objetivo', JourneyState.projectObjective],
+        ['Resultado esperado', JourneyState.expectedResult]
+      ]
+    },
+    {
+      title: 'Público-alvo',
+      stepId: 'target_audience',
+      rows: [
+        ['Público-alvo', JourneyState.targetAudience],
+        ['Ação esperada', JourneyState.audienceAction]
+      ]
+    },
+    {
+      title: 'Requisitos e funcionalidades',
+      stepId: 'req_' + (getRequirementsFor(JourneyState.category, JourneyState.subcategory)[0]?.id || ''),
+      rows: buildRequirementsRows()
+    },
+    {
+      title: 'Identidade visual',
+      stepId: 'has_visual_identity',
+      rows: [
+        ['Possui identidade visual', formatYesNo(JourneyState.hasVisualIdentity)],
+        ['Cores', JourneyState.brandColors],
+        ['Referências', JourneyState.references],
+        ['Evitar', JourneyState.elementsToAvoid]
+      ]
+    },
+    {
+      title: 'Materiais disponíveis',
+      stepId: 'resources',
+      rows: [
+        ['Recursos', (JourneyState.availableResources || []).join(', ')],
+        ['FGP deve produzir', formatYesNo(JourneyState.needsContentCreation)]
+      ]
+    },
+    {
+      title: 'Infraestrutura',
+      stepId: 'has_domain',
+      rows: [
+        ['Domínio', formatYesNo(JourneyState.hasDomain)],
+        ['Hospedagem', formatYesNo(JourneyState.hasHosting)],
+        ['Integrações', formatYesNo(JourneyState.needsIntegrations)],
+        ['Detalhes', JourneyState.integrationDetails]
+      ]
+    },
+    {
+      title: 'Prazo',
+      stepId: 'deadline_type',
+      rows: [
+        ['Tipo de prazo', formatDeadline(JourneyState.deadlineType)],
+        ['Data desejada', JourneyState.deadlineDate],
+        ['Prioridade', JourneyState.priority]
+      ]
+    },
+    {
+      title: 'Preferências comerciais',
+      stepId: 'payment',
+      rows: [
+        ['Pagamento', JourneyState.payment],
+        ['Manutenção', JourneyState.maintenance],
+        ['Observações', JourneyState.commercialObservations]
+      ]
+    },
+    {
+      title: 'Anexos',
+      stepId: 'review',
+      rows: [
+        ['Arquivos', (JourneyState.files || []).map(f => f.name).join(', ')]
+      ]
+    }
   ];
 
-  container.innerHTML = sections.join('') + `
-    <div class="journey-external-notice">
-      <i class="fas fa-circle-info"></i>
-      <p>Esta solicitação não representa contratação automática. A FGP avaliará o escopo e retornará com uma proposta personalizada.</p>
-    </div>
-  `;
+  root.innerHTML = sections.map(s => renderReviewSection(s)).join('');
 
-  container.querySelectorAll('[data-edit-step]').forEach(btn => {
-    btn.addEventListener('click', () => goToStep(Number(btn.dataset.editStep)));
+  root.querySelectorAll('[data-edit-step-id]').forEach(btn => {
+    btn.addEventListener('click', () => goToStepId(btn.dataset.editStepId));
   });
 }
 
-function renderReviewSection(title, editStep, rows) {
+function renderReviewSection({ title, stepId, rows }) {
   const visible = rows.filter(([, v]) => {
     if (v == null) return false;
     if (typeof v === 'string') return v.trim() !== '';
@@ -1038,43 +1538,34 @@ function renderReviewSection(title, editStep, rows) {
     return true;
   });
 
+  const editBtn = `<button type="button" class="journey-review-edit" data-edit-step-id="${escapeHtml(stepId)}">
+    <i class="fas fa-pen"></i> Editar
+  </button>`;
+
   if (visible.length === 0) {
-    return `
-      <div class="journey-review-section">
-        <div class="journey-review-header">
-          <h4>${escapeHtml(title)}</h4>
-          <button type="button" class="journey-review-edit" data-edit-step="${editStep}">
-            <i class="fas fa-pen"></i> Editar
-          </button>
-        </div>
-        <p class="journey-review-empty">Não informado.</p>
-      </div>`;
+    return `<div class="journey-review-section">
+      <div class="journey-review-header"><h4>${escapeHtml(title)}</h4>${editBtn}</div>
+      <p class="journey-review-empty">Não informado.</p>
+    </div>`;
   }
 
-  return `
-    <div class="journey-review-section">
-      <div class="journey-review-header">
-        <h4>${escapeHtml(title)}</h4>
-        <button type="button" class="journey-review-edit" data-edit-step="${editStep}">
-          <i class="fas fa-pen"></i> Editar
-        </button>
-      </div>
-      <dl class="journey-review-list">
-        ${visible.map(([label, value]) => `
-          <div class="journey-review-row">
-            <dt>${escapeHtml(label)}</dt>
-            <dd>${escapeHtml(String(value))}</dd>
-          </div>
-        `).join('')}
-      </dl>
-    </div>`;
+  return `<div class="journey-review-section">
+    <div class="journey-review-header"><h4>${escapeHtml(title)}</h4>${editBtn}</div>
+    <dl class="journey-review-list">
+      ${visible.map(([label, value]) => `
+        <div class="journey-review-row">
+          <dt>${escapeHtml(label)}</dt>
+          <dd>${escapeHtml(String(Array.isArray(value) ? value.join(', ') : value))}</dd>
+        </div>`).join('')}
+    </dl>
+  </div>`;
 }
 
 function buildRequirementsRows() {
   const reqs = getRequirementsFor(JourneyState.category, JourneyState.subcategory);
   const rows = [];
   reqs.forEach(req => {
-    const v = JourneyState.requirements[req.id];
+    const v = JourneyState.requirements?.[req.id];
     if (v == null) return;
     if (Array.isArray(v) && v.length === 0) return;
     if (typeof v === 'string' && v.trim() === '') return;
@@ -1096,102 +1587,7 @@ function formatDeadline(v) {
 }
 
 /* ============================================================
-   10. TELEFONE INTERNACIONAL
-   ============================================================ */
-
-function applyPhoneMask(inputEl, countryCode) {
-  const digits = extractDigits(inputEl.value);
-  const country = getCountryByCode(countryCode);
-  const limited = digits.slice(0, country.nationalDigits);
-  const formatted = formatPhone(limited, countryCode);
-  if (inputEl.value !== formatted) {
-    inputEl.value = formatted;
-    try {
-      inputEl.setSelectionRange(formatted.length, formatted.length);
-    } catch (_) {}
-  }
-  return limited;
-}
-
-function syncPhoneInputs() {
-  const country = JourneyState.clientPhoneCountry || '55';
-  const national = JourneyState.clientPhoneNational || '';
-
-  ['journeyClientPhone', 'journeyCompanyPhone'].forEach(prefix => {
-    const countryEl = $id(`${prefix}Country`);
-    const nationalEl = $id(`${prefix}National`);
-    if (countryEl) countryEl.value = country;
-    if (nationalEl) {
-      nationalEl.value = formatPhone(national, country);
-      const countryObj = getCountryByCode(country);
-      nationalEl.placeholder = countryObj.example;
-      nationalEl.maxLength = Math.max(20, countryObj.nationalDigits + 8);
-    }
-  });
-}
-
-function bindPhoneInputs() {
-  const PAIRS = [
-    { prefix: 'journeyClientPhone', other: 'journeyCompanyPhone' },
-    { prefix: 'journeyCompanyPhone', other: 'journeyClientPhone' }
-  ];
-
-  PAIRS.forEach(({ prefix, other }) => {
-    const countryEl = $id(`${prefix}Country`);
-    const nationalEl = $id(`${prefix}National`);
-    if (!countryEl || !nationalEl) return;
-
-    // Input do número nacional
-    nationalEl.addEventListener('input', () => {
-      const cc = countryEl.value;
-      const digits = applyPhoneMask(nationalEl, cc);
-      JourneyState.clientPhoneCountry = cc;
-      JourneyState.clientPhoneNational = digits;
-      JourneyState.clientPhone = composePhone(digits, cc);
-
-      // Sincroniza o outro par (se visível ou não)
-      const otherCountry = $id(`${other}Country`);
-      const otherNational = $id(`${other}National`);
-      if (otherCountry) otherCountry.value = cc;
-      if (otherNational) otherNational.value = nationalEl.value;
-
-      debouncedSaveDraft();
-    });
-
-    // Troca de país
-    countryEl.addEventListener('change', () => {
-      const cc = countryEl.value;
-      const countryObj = getCountryByCode(cc);
-      const digits = extractDigits(nationalEl.value).slice(0, countryObj.nationalDigits);
-
-      const formatted = formatPhone(digits, cc);
-      nationalEl.value = formatted;
-      nationalEl.placeholder = countryObj.example;
-      nationalEl.maxLength = Math.max(20, countryObj.nationalDigits + 8);
-
-      JourneyState.clientPhoneCountry = cc;
-      JourneyState.clientPhoneNational = digits;
-      JourneyState.clientPhone = composePhone(digits, cc);
-
-      const otherCountry = $id(`${other}Country`);
-      const otherNational = $id(`${other}National`);
-      if (otherCountry) otherCountry.value = cc;
-      if (otherNational) {
-        otherNational.value = formatted;
-        otherNational.placeholder = countryObj.example;
-      }
-
-      debouncedSaveDraft();
-    });
-  });
-}
-
-/* ============================================================
-   11. UPLOAD
-   ============================================================ */
-
-/* ============================================================
-   UPLOAD — MÚLTIPLOS ARQUIVOS
+   10. ARQUIVOS
    ============================================================ */
 
 function getFileIcon(mime) {
@@ -1200,113 +1596,73 @@ function getFileIcon(mime) {
   return 'fa-file';
 }
 
-function renderFilesList() {
-  const list = $id('journeyFilesList');
+function renderFilesList(container) {
+  const list = container.querySelector('#journeyFilesList');
   if (!list) return;
 
   const files = JourneyState.files || [];
   list.classList.toggle('has-files', files.length > 0);
 
   list.innerHTML = files.map((f, idx) => `
-    <li class="journey-file-item" data-index="${idx}">
-      <div class="journey-file-icon">
-        <i class="fas ${getFileIcon(f.type)}"></i>
-      </div>
+    <li class="journey-file-item">
+      <div class="journey-file-icon"><i class="fas ${getFileIcon(f.type)}"></i></div>
       <div class="journey-file-info">
         <span class="journey-file-name">${escapeHtml(f.name)}</span>
         <span class="journey-file-size">${formatFileSize(f.size)}</span>
       </div>
-      <button
-        type="button"
-        class="journey-file-remove"
-        data-index="${idx}"
-        aria-label="Remover ${escapeHtml(f.name)}"
-      >
+      <button type="button" class="journey-file-remove" data-index="${idx}" aria-label="Remover ${escapeHtml(f.name)}">
         <i class="fas fa-xmark"></i>
       </button>
-    </li>
-  `).join('');
+    </li>`).join('');
 
-  // Bind dos botões de remoção
   list.querySelectorAll('.journey-file-remove').forEach(btn => {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.index);
       if (!Number.isInteger(i)) return;
       JourneyState.files.splice(i, 1);
-      renderFilesList();
-      debouncedSaveDraft();
+      renderFilesList(container);
+      saveDraft();
     });
   });
 }
 
-function showFileError(msg) {
-  const err = $id('journeyFileError');
-  if (!err) return;
-  if (msg) {
-    err.textContent = msg;
-    err.classList.add('visible');
-  } else {
-    err.textContent = '';
-    err.classList.remove('visible');
-  }
-}
-
-function setupFilesUpload() {
-  const area = $id('journeyUploadArea');
-  const input = $id('journeyFileInput');
+function setupFilesUpload(container) {
+  const area = container.querySelector('#journeyUploadArea');
+  const input = container.querySelector('#journeyFileInput');
   if (!area || !input) return;
 
-  // Clique na área → abre o seletor
   area.addEventListener('click', () => input.click());
   area.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      input.click();
-    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
   });
-
-  // Drag & drop (bônus de UX)
-  area.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    area.classList.add('dragging');
-  });
+  area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('dragging'); });
   area.addEventListener('dragleave', () => area.classList.remove('dragging'));
   area.addEventListener('drop', (e) => {
     e.preventDefault();
     area.classList.remove('dragging');
-    handleSelectedFiles(e.dataTransfer.files);
+    handleSelectedFiles(e.dataTransfer.files, container);
   });
-
-  // Input file change
   input.addEventListener('change', () => {
-    handleSelectedFiles(input.files);
-    input.value = ''; // permite selecionar o mesmo arquivo de novo
+    handleSelectedFiles(input.files, container);
+    input.value = '';
   });
 }
 
-function handleSelectedFiles(fileList) {
+function handleSelectedFiles(fileList, container) {
   if (!fileList || fileList.length === 0) return;
-
   const incoming = Array.from(fileList);
-
-  // Junta com os já anexados e valida
   const combined = [...(JourneyState.files || []), ...incoming];
   const { accepted, errors } = validateFilesArray(combined);
-
   JourneyState.files = accepted;
-  renderFilesList();
-
-  if (errors.length > 0) {
-    showFileError(errors.join(' '));
-  } else {
-    showFileError('');
-  }
-
-  debouncedSaveDraft();
+  renderFilesList(container);
+  showFileError(errors.length > 0 ? errors.join(' ') : '');
+  saveDraft();
 }
+
 /* ============================================================
-   12. PAYLOAD E ENVIO
+   11. PAYLOAD E ENVIO (Forminit preservado)
    ============================================================ */
+
 function buildForminitPayload() {
   return {
     client_type: JourneyState.clientType,
@@ -1355,8 +1711,8 @@ let isSubmitting = false;
 
 async function handleSubmit() {
   if (isSubmitting) return;
-  if (!validateStep(JourneyState.step)) return;
-  collectStepState(JourneyState.step);
+  const step = getCurrentStep();
+  if (step && !step.validate()) return;
 
   const feedback = $id('journeySubmitFeedback');
   const nextBtn = $id('journeyNextBtn');
@@ -1372,7 +1728,7 @@ async function handleSubmit() {
     const payload = buildForminitPayload();
     const forminit = await import('./forminit.js');
     const submitFn = forminit.submitJourney || forminit.submitRequest || forminit.submit || forminit.default;
-    if (typeof submitFn !== 'function') throw new Error('Nenhuma função de envio disponível em forminit.js.');
+    if (typeof submitFn !== 'function') throw new Error('Função de envio indisponível em forminit.js.');
 
     const result = await submitFn(payload, JourneyState.files || []);
     if (result && result.ok === false) throw new Error(result.error || 'O envio não foi confirmado.');
@@ -1383,19 +1739,15 @@ async function handleSubmit() {
     }
     if (nextBtn) nextBtn.innerHTML = '<i class="fas fa-check"></i> Enviado';
 
-    // Limpa rascunho + estado após sucesso
     clearDraft();
     showDraftBanner(false);
 
-    setTimeout(() => {
-      resetJourneyState();
-      closeJourney();
-    }, 2200);
+    setTimeout(() => { resetJourneyState(); closeJourney(); }, 2200);
   } catch (err) {
     console.error('[FGP][assistant] Erro no envio:', err);
     if (feedback) {
       feedback.className = 'journey-submit-feedback error visible';
-      feedback.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${escapeHtml(err.message || 'Erro ao enviar. Tente novamente.')}`;
+      feedback.innerHTML = `<i class="fas fa-circle-exclamation"></i> ${escapeHtml(err.message || 'Erro ao enviar.')}`;
     }
     if (nextBtn) {
       nextBtn.disabled = false;
@@ -1407,48 +1759,25 @@ async function handleSubmit() {
 }
 
 /* ============================================================
-   13. RESET E API PÚBLICA
+   12. RESET E API PÚBLICA
    ============================================================ */
 
 function resetJourneyState() {
   Object.assign(JourneyState, {
-    step: 1,
-    clientType: null,
-    clientName: '',
-    clientEmail: '',
-    clientPhone: '',
-    clientPhoneCountry: '55',
-    clientPhoneNational: '',
-    companyName: '',
-    contactName: '',
-    companySegment: '',
-    category: null,
-    subcategory: null,
-    projectType: '',
-    projectName: '',
-    projectContext: '',
-    projectProblem: '',
-    projectObjective: '',
-    expectedResult: '',
-    targetAudience: '',
-    audienceAction: '',
+    step: 0,
+    clientType: null, clientName: '', clientEmail: '', clientPhone: '',
+    clientPhoneCountry: '55', clientPhoneNational: '',
+    companyName: '', contactName: '', companySegment: '',
+    category: null, subcategory: null, projectType: '',
+    projectName: '', projectContext: '', projectProblem: '',
+    projectObjective: '', expectedResult: '',
+    targetAudience: '', audienceAction: '',
     requirements: {},
-    hasVisualIdentity: null,
-    brandColors: '',
-    references: '',
-    elementsToAvoid: '',
-    availableResources: [],
-    needsContentCreation: null,
-    hasDomain: null,
-    hasHosting: null,
-    needsIntegrations: null,
-    integrationDetails: '',
-    deadlineType: null,
-    deadlineDate: '',
-    priority: '',
-    payment: null,
-    maintenance: null,
-    commercialObservations: '',
+    hasVisualIdentity: null, brandColors: '', references: '', elementsToAvoid: '',
+    availableResources: [], needsContentCreation: null,
+    hasDomain: null, hasHosting: null, needsIntegrations: null, integrationDetails: '',
+    deadlineType: null, deadlineDate: '', priority: '',
+    payment: null, maintenance: null, commercialObservations: '',
     files: []
   });
 }
@@ -1470,28 +1799,22 @@ export function openJourney(opts = {}) {
     if (subcategory) JourneyState.subcategory = subcategory;
   }
 
-  // BUG FIX: sempre começa pela etapa 1 (identificação)
-  JourneyState.step = 1;
+  JourneyState.step = 0;
+  currentSteps = buildActiveSteps();
 
   const modal = $id('journeyModal');
   if (!modal) return;
-
   showSafely(modal, { focusFirst: false });
   modal.classList.add('open');
   document.body.classList.add('modal-open');
 
-  goToStep(JourneyState.step);
+  renderAll();
 }
 
 export function closeJourney() {
   const modal = $id('journeyModal');
   if (!modal) return;
-
-  // Coleta + salva antes de fechar
-  try { collectStepState(JourneyState.step); } catch (_) {}
   saveDraft();
-
-  // Fallback de foco: o botão que costuma abrir a jornada
   const trigger = $id('heroStartBtn') || $id('sideMenuStartBtn');
   hideSafely(modal, { focusFallback: trigger });
   modal.classList.remove('open');
@@ -1499,83 +1822,36 @@ export function closeJourney() {
 }
 
 /* ============================================================
-   14. EVENTOS
+   13. EVENTOS
    ============================================================ */
 
-function bindEventListeners() {
-  // Fechar
+function bindStaticEvents() {
   $id('closeJourneyBtn')?.addEventListener('click', closeJourney);
-
-  // Navegação
   $id('journeyBackBtn')?.addEventListener('click', goPrev);
-  $id('journeyNextBtn')?.addEventListener('click', () => {
-    if (JourneyState.step === 13) handleSubmit();
-    else goNext();
-  });
-
-  // Etapa 1 — seleção do tipo de cliente
-  document.querySelectorAll('#journeyClientTypeGrid .journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.clientType = card.dataset.clientType;
-      syncStep1StateToDom();
-      saveDraft();
-    });
-  });
-
-  // Etapa 11 — data condicional
-  document.querySelectorAll('input[name="deadlineType"]').forEach(input => {
-    input.addEventListener('change', () => {
-      const dateGroup = $id('journeyDeadlineDateGroup');
-      if (dateGroup) dateGroup.style.display = input.value === 'especifica' ? '' : 'none';
-    });
-  });
-
-  // Etapa 12 — cards de pagamento e manutenção
-  document.querySelectorAll('#journeyPaymentGrid .journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.payment = card.dataset.payment;
-      document.querySelectorAll('#journeyPaymentGrid .journey-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-    });
-  });
-  document.querySelectorAll('#journeyMaintenanceGrid .journey-card').forEach(card => {
-    card.addEventListener('click', () => {
-      JourneyState.maintenance = card.dataset.maintenance;
-      document.querySelectorAll('#journeyMaintenanceGrid .journey-card').forEach(c => c.classList.remove('selected'));
-      card.classList.add('selected');
-    });
-  });
-
-  // Discard draft
+  $id('journeyNextBtn')?.addEventListener('click', goNext);
   $id('journeyDiscardDraftBtn')?.addEventListener('click', () => {
     clearDraft();
     resetJourneyState();
     showDraftBanner(false);
-    goToStep(1);
+    currentSteps = buildActiveSteps();
+    renderAll();
   });
-
-  // Auto-save em qualquer input dentro do conteúdo da jornada
-  const content = $id('journeyContent');
-  if (content) {
-    content.addEventListener('input', debouncedSaveDraft);
-    content.addEventListener('change', debouncedSaveDraft);
-  }
-
-  // Upload
-  setupFilesUpload();
-
-  // Telefone
-  bindPhoneInputs();
 }
 
 /* ============================================================
-   15. INIT
+   14. INIT
    ============================================================ */
 
 let initialized = false;
 
 export function initAssistant() {
   if (initialized) return;
-  bindEventListeners();
+  bindStaticEvents();
   initialized = true;
+}
+
+// Expõe o rebuild para outros módulos chamarem quando necessário
+export function refreshStepList() {
+  rebuildStepList();
+  if ($id('journeyModal')?.classList.contains('open')) renderAll();
 }
