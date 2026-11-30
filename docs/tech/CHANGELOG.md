@@ -8,7 +8,7 @@ O formato segue uma organização baseada em versões, permitindo acompanhar a e
 
 ## [1.0.0] — 2026-11-30
 
-<badge>Stable Release</badge>
+**Stable Release**
 
 Primeira versão estável da FGP Technologies.
 
