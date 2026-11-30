@@ -66,6 +66,21 @@ Também são preparadas informações com os nomes dos arquivos anexados.
 
 **Observação:** a disponibilidade e a visualização de todos os anexos devem ser verificadas no serviço de recebimento. O envio de um arquivo pelo navegador não garante, por si só, que ele será apresentado corretamente em todas as interfaces do Forminit.
 
+### Limites dos anexos
+
+O envio de imagens respeita os seguintes limites definidos pela aplicação:
+
+| Critério | Limite |
+|---|---|
+| Formatos aceitos | JPEG, PNG e WebP |
+| Tamanho máximo por arquivo | 5 MB |
+| Quantidade máxima | 5 imagens |
+| Tamanho total máximo | 20 MB |
+
+As validações são realizadas no navegador antes do encaminhamento dos arquivos à integração Forminit.
+
+**Observação:** a transmissão dos anexos pela aplicação não garante que todos sejam exibidos da mesma maneira em todas as interfaces ou notificações disponibilizadas pelo Forminit.
+
 ## 5. Recursos nativos do navegador
 
 Além do Forminit, o projeto utiliza funcionalidades nativas da plataforma web.
