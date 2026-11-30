@@ -1,11 +1,11 @@
 /* ============================================================
    FGP TECHNOLOGIES — state.js
-   Estado global, definição de microetapas e dados do catálogo.
-   Este arquivo NÃO manipula DOM — apenas dados, definições e
-   helpers puros sobre eles.
+   Estado global, constantes e referências DOM centralizadas.
+   Este arquivo não contém lógica de negócio, apenas dados e referências.
    ============================================================ */
 
-/* Re-export da chave de rascunho (definida em utils.js). */
+/* Re-export da chave de rascunho (definida em utils.js) para que
+   qualquer módulo possa importá-la de um ponto único. */
 export { JOURNEY_DRAFT_KEY } from './utils.js';
 
 /* ============================================================
@@ -450,235 +450,42 @@ export const CATEGORIES_DB = [
   }
 ];
 
-/* ============================================================
-   2. REQUISITOS POR SUBCATEGORIA / CATEGORIA
-   ------------------------------------------------------------
-   Cada requirement vira uma microetapa dinâmica (`req-<id>`).
-   Tipos suportados: textarea | text | radio | checkboxes.
-   ============================================================ */
-export const REQUIREMENTS_BY_SUBCATEGORY = {
-  'app-android': [
-    { id: 'app_purpose', label: 'Qual será a finalidade principal do aplicativo?', type: 'textarea', required: true, placeholder: 'Ex.: agendamento, delivery, catálogo, rede social...' },
-    { id: 'app_features', label: 'Quais funcionalidades principais devem existir?', type: 'textarea', placeholder: 'Ex.: login, cadastro, notificações, pagamento...' },
-    { id: 'app_auth', label: 'Será necessário cadastro e autenticação?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_database', label: 'Será necessário banco de dados?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_admin', label: 'Será necessário painel administrativo?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_maps', label: 'Será necessário GPS ou mapas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_offline', label: 'O app precisa funcionar offline?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_store', label: 'Será necessário publicar na Play Store?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'app-ios': [
-    { id: 'app_purpose', label: 'Qual será a finalidade principal do aplicativo?', type: 'textarea', required: true, placeholder: 'Ex.: agendamento, delivery, catálogo...' },
-    { id: 'app_features', label: 'Quais funcionalidades principais devem existir?', type: 'textarea' },
-    { id: 'app_auth', label: 'Será necessário cadastro e autenticação?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_database', label: 'Será necessário banco de dados?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_maps', label: 'Será necessário GPS ou mapas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_store', label: 'O cliente já possui conta Apple Developer?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'app-multiplataforma': [
-    { id: 'app_purpose', label: 'Qual será a finalidade principal do aplicativo?', type: 'textarea', required: true, placeholder: 'Ex.: agendamento, delivery, catálogo...' },
-    { id: 'app_platforms', label: 'Quais plataformas devem ser atendidas?', type: 'checkboxes', options: ['Android', 'iOS', 'Web'] },
-    { id: 'app_features', label: 'Quais funcionalidades principais devem existir?', type: 'textarea' },
-    { id: 'app_auth', label: 'Será necessário cadastro e autenticação?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_offline', label: 'O app precisa funcionar offline?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_store', label: 'Será necessário publicar nas lojas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'app-custom': [
-    { id: 'app_process', label: 'Qual processo ou produto o aplicativo deve atender?', type: 'textarea', required: true },
-    { id: 'app_users', label: 'Quantos e quais tipos de usuários existirão?', type: 'textarea', placeholder: 'Ex.: clientes, administradores, entregadores...' },
-    { id: 'app_features', label: 'Funcionalidades essenciais do aplicativo', type: 'textarea', required: true },
-    { id: 'app_integrations', label: 'Será necessário integrar com sistemas externos?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'app_store', label: 'Será necessário publicar nas lojas oficiais?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'landing-page': [
-    { id: 'site_goal', label: 'Qual é o objetivo da landing page?', type: 'textarea', required: true, placeholder: 'Ex.: captar leads, vender produto, divulgar evento...' },
-    { id: 'site_sections', label: 'Quais seções devem existir?', type: 'textarea', placeholder: 'Ex.: hero, benefícios, depoimentos, CTA, formulário...' },
-    { id: 'site_contact_form', label: 'Será necessário formulário de contato?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'site_integrations', label: 'Precisará integrar com CRM, e-mail marketing ou WhatsApp?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'site-institucional': [
-    { id: 'site_pages', label: 'Quais páginas ou seções devem existir?', type: 'textarea', required: true, placeholder: 'Ex.: Home, Sobre, Serviços, Portfólio, Contato...' },
-    { id: 'site_content_ready', label: 'Os textos institucionais já estão prontos?', type: 'radio', options: ['Sim', 'Parcialmente', 'Não'] },
-    { id: 'site_contact_form', label: 'Será necessário formulário de contato?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'site_login', label: 'Será necessário sistema de login ou área restrita?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'site_admin', label: 'Será necessário painel administrativo (CMS)?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'site_seo', label: 'Há preocupação com SEO ou tráfego pago?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'portfolio-catalogo': [
-    { id: 'site_purpose', label: 'Qual é a finalidade do portfólio / catálogo?', type: 'textarea', required: true },
-    { id: 'site_items_count', label: 'Quantos itens, projetos ou produtos serão exibidos?', type: 'text', placeholder: 'Ex.: 10 projetos, 50 produtos...' },
-    { id: 'site_filters', label: 'Será necessário filtro ou busca?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'site_admin', label: 'Será necessário painel administrativo?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'loja-virtual': [
-    { id: 'shop_products', label: 'Quantos produtos serão cadastrados inicialmente?', type: 'text', required: true, placeholder: 'Ex.: 20 produtos, 100 produtos...' },
-    { id: 'shop_payment', label: 'Quais formas de pagamento devem ser aceitas?', type: 'textarea', placeholder: 'Ex.: cartão, PIX, boleto...' },
-    { id: 'shop_shipping', label: 'Será necessário cálculo de frete?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'shop_integrations', label: 'Será necessário integrar com ERP, estoque ou transportadora?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'shop_platform', label: 'Prefere plataforma pronta ou solução sob medida?', type: 'radio', options: ['Plataforma pronta', 'Sob medida', 'Ainda não sei'] }
-  ],
-  'webapp-custom': [
-    { id: 'webapp_purpose', label: 'Qual é a finalidade da aplicação web?', type: 'textarea', required: true },
-    { id: 'webapp_users', label: 'Quais tipos de usuários existirão?', type: 'textarea', placeholder: 'Ex.: clientes, administradores, operadores...' },
-    { id: 'webapp_features', label: 'Funcionalidades essenciais', type: 'textarea', required: true },
-    { id: 'webapp_auth', label: 'Será necessário login e área restrita?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'webapp_integrations', label: 'Será necessário integrar com outros sistemas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'sistema-gestao': [
-    { id: 'sys_process', label: 'Qual processo o sistema deverá organizar?', type: 'textarea', required: true, placeholder: 'Ex.: gestão de clientes, pedidos, estoque...' },
-    { id: 'sys_users', label: 'Quantas pessoas utilizarão o sistema?', type: 'text', placeholder: 'Ex.: 5, 20, 100+' },
-    { id: 'sys_user_types', label: 'Quais tipos de usuários existirão?', type: 'textarea', placeholder: 'Ex.: administrador, vendedor, cliente...' },
-    { id: 'sys_permissions', label: 'Será necessário controle de permissões?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'sys_reports', label: 'Será necessário gerar relatórios?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'sys_export', label: 'Será necessário exportar dados?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'sys_existing', label: 'Existe planilha ou sistema atual que deva ser considerado?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'sys_integrations', label: 'Será necessário integrar com outros sistemas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'painel-admin': [
-    { id: 'panel_data', label: 'Quais dados ou métricas o painel deve exibir?', type: 'textarea', required: true },
-    { id: 'panel_sources', label: 'Quais são as fontes de dados?', type: 'textarea', placeholder: 'Ex.: banco interno, planilha, API externa...' },
-    { id: 'panel_permissions', label: 'Haverá diferentes níveis de permissão?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'panel_reports', label: 'Será necessário exportar relatórios?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] }
-  ],
-  'automacao': [
-    { id: 'auto_process', label: 'Qual processo ou tarefa deve ser automatizado?', type: 'textarea', required: true },
-    { id: 'auto_systems', label: 'Quais sistemas estão envolvidos?', type: 'textarea', placeholder: 'Ex.: ERP, CRM, planilhas, APIs externas...' },
-    { id: 'auto_frequency', label: 'Com que frequência a automação deve rodar?', type: 'radio', options: ['Tempo real', 'Agendada (diária, semanal...)', 'Sob demanda'] },
-    { id: 'auto_docs', label: 'Existe documentação das APIs envolvidas?', type: 'radio', options: ['Sim', 'Parcialmente', 'Não'] }
-  ],
-  'sistema-custom': [
-    { id: 'sys_process', label: 'Qual processo precisa ser atendido?', type: 'textarea', required: true },
-    { id: 'sys_users', label: 'Quem utilizará o sistema?', type: 'textarea' },
-    { id: 'sys_features', label: 'Funcionalidades indispensáveis', type: 'textarea', required: true },
-    { id: 'sys_data', label: 'Que tipo de informação será armazenada?', type: 'textarea' },
-    { id: 'sys_integrations', label: 'Será necessário integrar com outros sistemas?', type: 'radio', options: ['Sim', 'Não', 'Ainda não sei'] },
-    { id: 'sys_local', label: 'O sistema será usado na internet ou localmente?', type: 'radio', options: ['Internet', 'Local', 'Ambos'] }
-  ],
-  'identidade-digital': [
-    { id: 'brand_goal', label: 'Qual o objetivo da identidade digital?', type: 'textarea', required: true },
-    { id: 'brand_deliverables', label: 'O que deve fazer parte da entrega?', type: 'checkboxes', options: ['Logo', 'Paleta de cores', 'Tipografia', 'Materiais gráficos', 'Templates para redes sociais', 'Site institucional'] },
-    { id: 'brand_existing', label: 'Já existe algo pronto?', type: 'radio', options: ['Sim, completo', 'Parcial', 'Nada ainda'] }
-  ],
-  'consultoria-tecnica': [
-    { id: 'consult_goal', label: 'Qual é o objetivo da consultoria?', type: 'textarea', required: true, placeholder: 'Ex.: validar viabilidade, definir arquitetura, planejar roadmap...' },
-    { id: 'consult_context', label: 'Contexto atual do projeto ou negócio', type: 'textarea' },
-    { id: 'consult_format', label: 'Formato preferido', type: 'radio', options: ['Por hora', 'Pacote fechado', 'A definir'] }
-  ],
-  'manutencao': [
-    { id: 'maint_project', label: 'Qual é o projeto que precisa de manutenção?', type: 'textarea', required: true },
-    { id: 'maint_problems', label: 'Quais problemas precisam ser resolvidos?', type: 'textarea', required: true },
-    { id: 'maint_frequency', label: 'Com que frequência você precisa de suporte?', type: 'radio', options: ['Eventual', 'Semanal', 'Contínuo'] }
-  ],
-  'integracoes-apis': [
-    { id: 'api_systems', label: 'Quais sistemas devem ser integrados?', type: 'textarea', required: true },
-    { id: 'api_docs', label: 'Existe documentação das APIs?', type: 'radio', options: ['Sim', 'Parcialmente', 'Não'] },
-    { id: 'api_data', label: 'Que tipo de dados será trafegado?', type: 'textarea' },
-    { id: 'api_frequency', label: 'Frequência esperada da integração', type: 'radio', options: ['Tempo real', 'Agendada', 'Sob demanda'] }
-  ],
-  'publicacao-jogos': [
-    { id: 'game_name', label: 'Qual é o nome ou título do jogo?', type: 'text', required: true },
-    { id: 'game_platform', label: 'Onde o jogo será publicado?', type: 'checkboxes', options: ['Google Play', 'App Store', 'itch.io', 'Steam', 'Outro'] },
-    { id: 'game_status', label: 'Em que estágio o jogo está?', type: 'radio', options: ['Conceito', 'Em desenvolvimento', 'Pronto para build', 'Já publicado'] },
-    { id: 'game_engine', label: 'Qual engine foi utilizada?', type: 'text', placeholder: 'Ex.: Unity, Godot, Unreal...' }
-  ],
-  'mods-minecraft': [
-    { id: 'mod_scope', label: 'Qual é o escopo do mod ou add-on?', type: 'textarea', required: true },
-    { id: 'mod_items', label: 'Quantos itens, entidades ou mecânicas?', type: 'textarea' },
-    { id: 'mod_version', label: 'Versão alvo do Minecraft Bedrock', type: 'text', placeholder: 'Ex.: 1.20, 1.21...' },
-    { id: 'mod_distribution', label: 'Como pretende distribuir?', type: 'radio', options: ['Uso pessoal', 'Servidor privado', 'Publicação pública'] }
-  ],
-  'parceria-dev': [
-    { id: 'partner_scope', label: 'Qual é o escopo da parceria?', type: 'textarea', required: true },
-    { id: 'partner_frequency', label: 'Qual a frequência esperada de entregas?', type: 'radio', options: ['Semanal', 'Quinzenal', 'Mensal', 'A definir'] },
-    { id: 'partner_duration', label: 'Duração estimada da parceria', type: 'text', placeholder: 'Ex.: 3 meses, 1 ano, indefinido' }
-  ],
-  'consultoria-produto': [
-    { id: 'prod_stage', label: 'Em que estágio está o produto?', type: 'radio', required: true, options: ['Ideia', 'MVP', 'Produto em operação', 'Reformulação'] },
-    { id: 'prod_goal', label: 'Qual é o objetivo da consultoria?', type: 'textarea', required: true },
-    { id: 'prod_context', label: 'Contexto adicional', type: 'textarea' }
-  ]
-};
-
-export const REQUIREMENTS_BY_CATEGORY = {
-  apps: [
-    { id: 'general_app_goal', label: 'Qual é o objetivo do aplicativo?', type: 'textarea', required: true },
-    { id: 'general_app_features', label: 'Funcionalidades desejadas', type: 'textarea' }
-  ],
-  sites: [
-    { id: 'general_site_goal', label: 'Qual é o objetivo do site?', type: 'textarea', required: true },
-    { id: 'general_site_pages', label: 'Páginas ou seções necessárias', type: 'textarea' }
-  ],
-  sistemas: [
-    { id: 'general_sys_process', label: 'Qual processo o sistema deve atender?', type: 'textarea', required: true },
-    { id: 'general_sys_features', label: 'Funcionalidades essenciais', type: 'textarea' }
-  ],
-  solucoes: [],
-  business: []
-};
-
-/**
- * Requirements aplicáveis a uma combinação (categoria, subcategoria).
- * Prioriza a subcategoria; se não houver entrada, cai na categoria.
- */
-export function getRequirementsFor(categoryId, subcategoryId) {
-  if (subcategoryId && REQUIREMENTS_BY_SUBCATEGORY[subcategoryId]) {
-    return REQUIREMENTS_BY_SUBCATEGORY[subcategoryId];
-  }
-  if (categoryId && REQUIREMENTS_BY_CATEGORY[categoryId]) {
-    return REQUIREMENTS_BY_CATEGORY[categoryId];
-  }
-  return [];
-}
-
-/* ============================================================
-   3. NAVEGAÇÃO DO CATÁLOGO (público)
-   ============================================================ */
 export const NavState = {
   currentCategory: null,
   currentSubcategory: null
 };
 
 /* ============================================================
-   4. ESTADO DA JORNADA
+   2. ESTADO DA JORNADA
    ------------------------------------------------------------
    Convenções de telefone:
-   - clientPhoneCountry  → código numérico do país (sem '+')
-   - clientPhoneNational → dígitos nacionais, sem máscara
-   - clientPhone         → valor composto final (+xx …)
+   - `clientPhoneCountry`  → código numérico do país (sem '+')
+                             ex.: '55' (Brasil), '351' (Portugal)
+   - `clientPhoneNational` → apenas os dígitos do número nacional
+                             (sem DDD separado, sem máscara)
+   - `clientPhone`         → valor COMPOSTO final exibido/enviado:
+                             "+55 (11) 98765-4321". Atualizado
+                             automaticamente por composePhone().
 
-   Campos de controle:
-   - currentStepId → ID estável da etapa visível
-   - stepIndex     → índice atual em activePlan (0-based)
-   - activePlan    → array de IDs aplicáveis (calculado
-                     por buildActivePlan; recalculado APENAS
-                     quando category/subcategory/projectType/
-                     needsIntegrations mudar)
-
-   Campo legado:
-   - step → mantido apenas para leitura de rascunhos antigos.
-            NÃO é a fonte de verdade. Não use.
+   Os três campos são a fonte única de verdade. O input de telefone
+   usa country + national; o payload do Forminit usa `clientPhone`
+   já composto.
    ============================================================ */
 export const JourneyState = {
-  // ----- Controle de navegação (microetapas) -----
-  currentStepId: 'client-type',
-  stepIndex: 0,
-  activePlan: [],
-
-  // ----- Legado (migração de rascunho) -----
   step: 1,
 
   // Etapa 1: Identificação
-  clientType: null,           // 'individual' | 'company'
+  clientType: null, // 'individual' | 'company'
   clientName: '',
   clientEmail: '',
-  clientPhone: '',
-  clientPhoneCountry: '55',
-  clientPhoneNational: '',
+  clientPhone: '',           // valor composto final (+xx …)
+  clientPhoneCountry: '55',  // país padrão: Brasil
+  clientPhoneNational: '',   // apenas dígitos, sem máscara
   companyName: '',
   contactName: '',
   companySegment: '',
 
-  // Etapa 2-4: Catálogo
+  // Etapas 2, 3, 4: Catálogo
   category: null,
   subcategory: null,
   projectType: '',
@@ -694,11 +501,11 @@ export const JourneyState = {
   targetAudience: '',
   audienceAction: '',
 
-  // Etapa 7: Requisitos dinâmicos
+  // Etapa 7: Requisitos Detalhados (objeto dinâmico)
   requirements: {},
 
   // Etapa 8: Identidade Visual
-  hasVisualIdentity: null,    // 'sim' | 'nao' | 'parcial'
+  hasVisualIdentity: null, // 'sim' | 'nao' | 'parcial'
   brandColors: '',
   references: '',
   elementsToAvoid: '',
@@ -714,7 +521,7 @@ export const JourneyState = {
   integrationDetails: '',
 
   // Etapa 11: Prazo
-  deadlineType: null,         // 'flexivel' | 'asap' | 'especifica' | 'indefinido'
+  deadlineType: null, // 'flexivel' | 'asap' | 'especifica' | 'indefinido'
   deadlineDate: '',
   priority: '',
 
@@ -723,407 +530,10 @@ export const JourneyState = {
   maintenance: null,
   commercialObservations: '',
 
-  // Etapa 13: Anexos (NÃO persistem no rascunho)
+  // Etapa 13: Arquivo
   files: []
 };
 
-/* ============================================================
-   5. DEFINIÇÃO DAS MICROETAPAS ESTÁTICAS (A–J)
-   ------------------------------------------------------------
-   Cada definição contém:
-   - id              → deve casar com data-step-id no HTML
-   - block           → A–J (agrupamento visual)
-   - title           → usado no cabeçalho/aria
-   - message         → texto exibido no balão do assistente
-   - isApplicable    → função (state) → boolean
-   - dataFields      → (opcional) chaves do JourneyState que esta
-                       etapa lê/escreve (para debug)
-   ============================================================ */
-
-const CLIENT_TYPE_DEF = {
-  id: 'client-type',
-  block: 'A',
-  title: 'Tipo de solicitante',
-  message: 'Olá! Vamos começar identificando quem está solicitando o serviço.',
-  isApplicable: () => true,
-  dataFields: ['clientType']
-};
-
-const CLIENT_IDENTITY_DEF = {
-  id: 'client-identity',
-  block: 'A',
-  title: 'Identificação',
-  message: 'Como podemos chamar você?',
-  isApplicable: () => true,
-  dataFields: ['clientName', 'companyName', 'contactName', 'companySegment']
-};
-
-const CLIENT_EMAIL_DEF = {
-  id: 'client-email',
-  block: 'A',
-  title: 'E-mail',
-  message: 'Qual é o seu e-mail? Usaremos este endereço para retornar.',
-  isApplicable: () => true,
-  dataFields: ['clientEmail']
-};
-
-const CLIENT_PHONE_DEF = {
-  id: 'client-phone',
-  block: 'A',
-  title: 'Telefone / WhatsApp',
-  message: 'Telefone ou WhatsApp — opcional, mas recomendado.',
-  isApplicable: () => true,
-  dataFields: ['clientPhone', 'clientPhoneCountry', 'clientPhoneNational']
-};
-
-const CATEGORY_DEF = {
-  id: 'category',
-  block: 'B',
-  title: 'Categoria',
-  message: 'Escolha a categoria principal que melhor representa sua necessidade.',
-  isApplicable: () => true,
-  dataFields: ['category']
-};
-
-const SERVICE_DEF = {
-  id: 'service',
-  block: 'B',
-  title: 'Serviço',
-  message: 'Dentro desta categoria, qual serviço específico você procura?',
-  isApplicable: (state) => Boolean(state.category),
-  dataFields: ['subcategory']
-};
-
-const PROJECT_TYPE_DEF = {
-  id: 'project-type',
-  block: 'B',
-  title: 'Tipo de projeto',
-  message: 'Qual modalidade ou tipo de projeto melhor descreve sua ideia?',
-  isApplicable: (state) => {
-    if (!state.category || !state.subcategory) return false;
-    const cat = CATEGORIES_DB.find(c => c.id === state.category);
-    const sub = cat?.subcategories.find(s => s.id === state.subcategory);
-    return Boolean(sub && Array.isArray(sub.projectTypes) && sub.projectTypes.length > 0);
-  },
-  dataFields: ['projectType']
-};
-
-const PROJECT_NAME_DEF = {
-  id: 'project-name',
-  block: 'C',
-  title: 'Nome do projeto',
-  message: 'Dê um nome curto para identificar sua ideia.',
-  isApplicable: () => true,
-  dataFields: ['projectName']
-};
-
-const PROJECT_CONTEXT_DEF = {
-  id: 'project-context',
-  block: 'C',
-  title: 'Contexto',
-  message: 'O que motivou a busca por este projeto?',
-  isApplicable: () => true,
-  dataFields: ['projectContext']
-};
-
-const PROJECT_PROBLEM_DEF = {
-  id: 'project-problem',
-  block: 'C',
-  title: 'Problema a resolver',
-  message: 'Qual problema precisa ser resolvido?',
-  isApplicable: () => true,
-  dataFields: ['projectProblem']
-};
-
-const PROJECT_OBJECTIVE_DEF = {
-  id: 'project-objective',
-  block: 'C',
-  title: 'Objetivo',
-  message: 'O que você espera alcançar com este projeto?',
-  isApplicable: () => true,
-  dataFields: ['projectObjective']
-};
-
-const PROJECT_RESULT_DEF = {
-  id: 'project-result',
-  block: 'C',
-  title: 'Resultado esperado',
-  message: 'Como você imagina o projeto pronto?',
-  isApplicable: () => true,
-  dataFields: ['expectedResult']
-};
-
-const TARGET_AUDIENCE_DEF = {
-  id: 'target-audience',
-  block: 'C',
-  title: 'Público-alvo',
-  message: 'Para quem estamos criando essa solução?',
-  isApplicable: () => true,
-  dataFields: ['targetAudience']
-};
-
-const AUDIENCE_ACTION_DEF = {
-  id: 'audience-action',
-  block: 'C',
-  title: 'Ação esperada',
-  message: 'O que se espera que essas pessoas façam?',
-  isApplicable: () => true,
-  dataFields: ['audienceAction']
-};
-
-const VISUAL_IDENTITY_DEF = {
-  id: 'visual-identity',
-  block: 'E',
-  title: 'Identidade visual',
-  message: 'Sobre a aparência: já existe uma identidade visual definida?',
-  isApplicable: () => true,
-  dataFields: ['hasVisualIdentity']
-};
-
-const BRAND_COLORS_DEF = {
-  id: 'brand-colors',
-  block: 'E',
-  title: 'Cores',
-  message: 'Existem cores específicas que devem ser usadas?',
-  isApplicable: () => true,
-  dataFields: ['brandColors']
-};
-
-const REFERENCES_DEF = {
-  id: 'references',
-  block: 'E',
-  title: 'Referências',
-  message: 'Existe algum site, app ou projeto que sirva de referência?',
-  isApplicable: () => true,
-  dataFields: ['references']
-};
-
-const AVOID_ELEMENTS_DEF = {
-  id: 'avoid-elements',
-  block: 'E',
-  title: 'Elementos a evitar',
-  message: 'O que definitivamente não deve aparecer no projeto?',
-  isApplicable: () => true,
-  dataFields: ['elementsToAvoid']
-};
-
-const RESOURCES_DEF = {
-  id: 'resources',
-  block: 'F',
-  title: 'Recursos disponíveis',
-  message: 'Quais materiais você já possui para o projeto?',
-  isApplicable: () => true,
-  dataFields: ['availableResources']
-};
-
-const CONTENT_CREATION_DEF = {
-  id: 'content-creation',
-  block: 'F',
-  title: 'Produção de materiais',
-  message: 'A FGP precisará produzir os materiais ausentes?',
-  isApplicable: () => true,
-  dataFields: ['needsContentCreation']
-};
-
-const DOMAIN_DEF = {
-  id: 'domain',
-  block: 'G',
-  title: 'Domínio',
-  message: 'O projeto já possui um domínio registrado?',
-  isApplicable: () => true,
-  dataFields: ['hasDomain']
-};
-
-const HOSTING_DEF = {
-  id: 'hosting',
-  block: 'G',
-  title: 'Hospedagem',
-  message: 'O projeto já possui hospedagem configurada?',
-  isApplicable: () => true,
-  dataFields: ['hasHosting']
-};
-
-const INTEGRATIONS_DEF = {
-  id: 'integrations',
-  block: 'G',
-  title: 'Integrações',
-  message: 'Será necessário integrar com outros sistemas?',
-  isApplicable: () => true,
-  dataFields: ['needsIntegrations']
-};
-
-const INTEGRATION_DETAILS_DEF = {
-  id: 'integration-details',
-  block: 'G',
-  title: 'Detalhes das integrações',
-  message: 'Quais sistemas ou serviços precisam ser integrados?',
-  isApplicable: (state) => state.needsIntegrations === 'sim',
-  dataFields: ['integrationDetails']
-};
-
-const DEADLINE_TYPE_DEF = {
-  id: 'deadline-type',
-  block: 'H',
-  title: 'Prazo desejado',
-  message: 'Qual é a sua expectativa de prazo?',
-  isApplicable: () => true,
-  dataFields: ['deadlineType', 'deadlineDate']
-};
-
-const PRIORITY_DEF = {
-  id: 'priority',
-  block: 'H',
-  title: 'Prioridade',
-  message: 'Qual é a prioridade que você atribui a esta solicitação?',
-  isApplicable: () => true,
-  dataFields: ['priority']
-};
-
-const PAYMENT_DEF = {
-  id: 'payment',
-  block: 'I',
-  title: 'Pagamento da produção',
-  message: 'Como você prefere realizar o pagamento pelo desenvolvimento?',
-  isApplicable: () => true,
-  dataFields: ['payment']
-};
-
-const MAINTENANCE_DEF = {
-  id: 'maintenance',
-  block: 'I',
-  title: 'Manutenção',
-  message: 'Serviços posteriores de manutenção são opcionais.',
-  isApplicable: () => true,
-  dataFields: ['maintenance']
-};
-
-const COMMERCIAL_NOTES_DEF = {
-  id: 'commercial-notes',
-  block: 'I',
-  title: 'Observações comerciais',
-  message: 'Alguma condição ou dúvida comercial que gostaria de discutir?',
-  isApplicable: () => true,
-  dataFields: ['commercialObservations']
-};
-
-const REVIEW_DEF = {
-  id: 'review',
-  block: 'J',
-  title: 'Revisão do pedido',
-  message: 'Tudo pronto! Confira o resumo antes de enviar. Você pode voltar e editar qualquer etapa.',
-  isApplicable: () => true,
-  dataFields: []
-};
-
-const STATIC_STEP_DEFINITIONS = [
-  CLIENT_TYPE_DEF, CLIENT_IDENTITY_DEF, CLIENT_EMAIL_DEF, CLIENT_PHONE_DEF,
-  CATEGORY_DEF, SERVICE_DEF, PROJECT_TYPE_DEF,
-  PROJECT_NAME_DEF, PROJECT_CONTEXT_DEF, PROJECT_PROBLEM_DEF, PROJECT_OBJECTIVE_DEF, PROJECT_RESULT_DEF,
-  TARGET_AUDIENCE_DEF, AUDIENCE_ACTION_DEF,
-  // (bloco D dinâmico entra aqui via getAllStepDefinitions)
-  VISUAL_IDENTITY_DEF, BRAND_COLORS_DEF, REFERENCES_DEF, AVOID_ELEMENTS_DEF,
-  RESOURCES_DEF, CONTENT_CREATION_DEF,
-  DOMAIN_DEF, HOSTING_DEF, INTEGRATIONS_DEF, INTEGRATION_DETAILS_DEF,
-  DEADLINE_TYPE_DEF, PRIORITY_DEF,
-  PAYMENT_DEF, MAINTENANCE_DEF, COMMERCIAL_NOTES_DEF,
-  REVIEW_DEF
-];
-
-/* ============================================================
-   6. MICROETAPAS DINÂMICAS (req-*) — geradas por estado
-   ============================================================ */
-
-/**
- * Gera as step definitions de requisitos para a subcategoria atual.
- * Cada requirement vira uma microetapa `req-<id>` no bloco D.
- */
-export function buildRequirementStepDefs(categoryId, subcategoryId) {
-  const reqs = getRequirementsFor(categoryId, subcategoryId);
-  return reqs.map(req => ({
-    id: `req-${req.id}`,
-    block: 'D',
-    title: req.label,
-    message: req.label,
-    isApplicable: () => true, // geradas apenas quando aplicáveis
-    requirementId: req.id,
-    requirementType: req.type,
-    requirementRequired: Boolean(req.required),
-    requirementOptions: req.options || []
-  }));
-}
-
-/**
- * Retorna TODAS as step definitions na ordem A→J, com as
- * dinâmicas do bloco D inseridas no lugar correto.
- */
-export function getAllStepDefinitions(state) {
-  const dynamic = buildRequirementStepDefs(state.category, state.subcategory);
-
-  // Encontra o índice de AUDIENCE_ACTION_DEF para inserir as dinâmicas após ele
-  const beforeD = STATIC_STEP_DEFINITIONS.slice(
-    0,
-    STATIC_STEP_DEFINITIONS.indexOf(AUDIENCE_ACTION_DEF) + 1
-  );
-  const afterD = STATIC_STEP_DEFINITIONS.slice(
-    STATIC_STEP_DEFINITIONS.indexOf(AUDIENCE_ACTION_DEF) + 1
-  );
-
-  return [...beforeD, ...dynamic, ...afterD];
-}
-
-/* ============================================================
-   7. CÁLCULO DO PLANO ATIVO
-   ============================================================ */
-
-/**
- * Constrói a lista de IDs aplicáveis no estado atual.
- * Chamado uma vez ao abrir e novamente APENAS quando
- * category/subcategory/projectType/needsIntegrations mudar.
- */
-export function buildActivePlan(state) {
-  const all = getAllStepDefinitions(state);
-  return all
-    .filter(def => !def.isApplicable || def.isApplicable(state))
-    .map(def => def.id);
-}
-
-/**
- * Recalcula o plano e ajusta stepIndex/currentStepId se o
- * passo atual deixou de existir.
- */
-export function recomputeActivePlan(state) {
-  const previousId = state.currentStepId;
-
-  state.activePlan = buildActivePlan(state);
-
-  if (state.activePlan.length === 0) {
-    state.stepIndex = 0;
-    state.currentStepId = null;
-    return;
-  }
-
-  const stillExists = state.activePlan.indexOf(previousId);
-
-  if (stillExists >= 0) {
-    // Preserva a posição relativa (se o plano cresceu antes do passo atual,
-    // o índice é recalculado automaticamente)
-    state.stepIndex = stillExists;
-    state.currentStepId = previousId;
-    return;
-  }
-
-  // O passo atual sumiu (ex.: integration-details após mudar para "não").
-  // Vai para o passo mais próximo — o primeiro que vem depois dele no plano anterior.
-  if (state.stepIndex >= state.activePlan.length) {
-    state.stepIndex = state.activePlan.length - 1;
-  }
-  // stepIndex mantém a posição antiga; o novo ID é o que estiver lá agora.
-  state.currentStepId = state.activePlan[state.stepIndex];
-}
-
-/* ============================================================
-   8. DOM REFERENCES
-   ============================================================ */
 export const dom = {
   categoriesIntro: () => document.getElementById('categoriesIntro'),
   breadcrumb: () => document.getElementById('breadcrumb'),
@@ -1139,9 +549,6 @@ export const dom = {
   journeyModal: () => document.getElementById('journeyModal')
 };
 
-/* ============================================================
-   9. PERSONALIZAÇÃO (paletas)
-   ============================================================ */
 export const COLOR_STORAGE_KEY = 'fgp_tech_palette';
 export const DEFAULT_PALETTE = { primary: '#3b82f6', accent: '#06b6d4', bg: '#0a0e17', text: '#f1f5f9' };
 export const COLOR_PRESETS = [
@@ -1151,12 +558,20 @@ export const COLOR_PRESETS = [
   { name: 'Claro', palette: { primary: '#2563eb', accent: '#0891b2', bg: '#f8fafc', text: '#0f172a' } }
 ];
 
-/* ============================================================
-   10. COMPATIBILIDADE
-   ------------------------------------------------------------
-   ASSISTANT_MESSAGES foi substituído por `message` em cada
-   STEP_DEFINITION. Mantido como objeto vazio para evitar
-   erro em imports antigos que ainda o referenciem.
-   ============================================================ */
-export const ASSISTANT_MESSAGES = {};
-export const JOURNEY_TOTAL_BASE_STEPS = 0; // não usado; mantido por compat
+export const ASSISTANT_MESSAGES = {
+  1: 'Olá! Vamos começar identificando quem está solicitando o serviço. Isso nos ajuda a personalizar a comunicação.',
+  2: 'Perfeito! Agora, escolha a categoria principal que melhor representa sua necessidade.',
+  3: 'Ótimo. Dentro desta categoria, qual serviço específico você procura?',
+  4: 'Estamos avançando! Qual modalidade ou tipo de projeto melhor descreve sua ideia?',
+  5: 'Conte-nos sobre o projeto. Não precisa usar termos técnicos; explique com suas próprias palavras.',
+  6: 'Para quem estamos criando essa solução? Entender o público é fundamental para o sucesso do projeto.',
+  7: 'Agora vamos aos detalhes técnicos e funcionais. Selecione ou descreva o que é essencial para o seu projeto.',
+  8: 'Sobre a aparência: você já possui uma identidade visual ou referências de estilo que devemos seguir?',
+  9: 'Quais materiais você já possui (textos, logos, imagens)? A FGP precisará produzir algo que ainda não existe?',
+  10: 'Vamos falar de infraestrutura. O projeto precisará de domínio, hospedagem ou integração com outros sistemas?',
+  11: 'Qual é a sua expectativa de prazo? Isso nos ajuda a priorizar e planejar a melhor abordagem.',
+  12: 'Como você prefere estruturar o investimento na produção e a manutenção futura?',
+  13: 'Tudo pronto! Confira o resumo inteligente da sua solicitação. Você pode voltar e editar qualquer etapa.'
+};
+
+export const JOURNEY_TOTAL_BASE_STEPS = 13;
