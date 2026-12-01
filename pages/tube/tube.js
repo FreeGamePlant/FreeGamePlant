@@ -1,72 +1,13 @@
 /* ============================================================
-   FGP TUBE — tube.js (Etapa 3)
-   Carregamento de dados JSON, renderização de cartões,
-   busca (texto + voz), navegação entre views e estados.
+   FGP TUBE — tube.js (Etapa 3 · v2 — ADAPTADO AO JSON REAL)
 
-   Arquitetura:
-   - ES Module (`type="module"` no HTML)
-   - Sem dependências externas
-   - Estado centralizado + renderização pura
-   - Preparado para receber `tube/json/*.json` (Etapa 4)
+   Aceita DOIS formatos de JSON por fonte:
+     (a) Array plano:    [{...}, {...}]
+     (b) Objeto aninhado: { videos: [...], shorts: [...] }
 
-   Schema esperado dos JSON (Etapa 4):
-
-   youtube.json:
-     {
-       "videos": [
-         {
-           "id": "string",
-           "title": "string",
-           "description": "string",
-           "thumbnail": "url | null",
-           "channel": "@freegameplant",
-           "publishedAt": "ISO 8601",
-           "views": number | null,
-           "duration": "MM:SS" | "HH:MM:SS" | null,
-           "url": "https://youtube.com/..."
-         }
-       ],
-       "shorts": [
-         {
-           "id": "string",
-           "title": "string",
-           "description": "string",
-           "thumbnail": "url | null",
-           "channel": "@freegameplant",
-           "publishedAt": "ISO 8601",
-           "url": "https://youtube.com/shorts/..."
-         }
-       ]
-     }
-
-   tiktok.json:
-     {
-       "videos": [
-         {
-           "id": "string",
-           "title": "string",
-           "description": "string",
-           "thumbnail": "url | null",
-           "channel": "@freegameplant",
-           "publishedAt": "ISO 8601",
-           "url": "https://tiktok.com/@freegameplant/video/..."
-         }
-       ]
-     }
-
-   ytubeComunity.json:
-     {
-       "posts": [
-         {
-           "id": "string",
-           "author": "@freegameplant",
-           "text": "string",
-           "image": "url | null",
-           "publishedAt": "ISO 8601",
-           "url": "https://youtube.com/@freegameplant/community/..."
-         }
-       ]
-     }
+   Deriva thumbnails do YouTube quando `thumbnail` é a URL do vídeo.
+   Prefere `publishedLabel` ("há 3 anos") quando `publishedAt` é null.
+   Trata `tiktok.json` / `ytubeComunity.json` como OPCIONAIS (404 = vazio).
    ============================================================ */
 
 'use strict';
@@ -90,6 +31,7 @@ const STORAGE_KEYS = {
 
 const OFFICIAL_CHANNEL = '@freegameplant';
 const COMMUNITY_URL    = 'https://www.youtube.com/@freegameplant/community';
+const YT_THUMB_BASE    = 'https://i.ytimg.com/vi';
 
 const USER_COLLECTION_VIEWS = ['history', 'favorites', 'watch-later', 'playlists'];
 
@@ -165,6 +107,12 @@ function formatDate(iso) {
   }
 }
 
+/** Prefere `publishedLabel` ("há 3 anos") quando existir; senão, formata ISO. */
+function formatWhen(item) {
+  if (item && item.publishedLabel) return item.publishedLabel;
+  return formatDate(item && item.publishedAt);
+}
+
 function formatViews(count) {
   if (count == null || isNaN(count)) return null;
   const n = Number(count);
@@ -173,8 +121,27 @@ function formatViews(count) {
   return String(n);
 }
 
+/** Extrai o ID de um vídeo YouTube de youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID. */
+function extractYouTubeId(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes('youtu.be')) {
+      return u.pathname.replace(/^\//, '').split(/[?&#]/)[0] || null;
+    }
+    if (u.hostname.includes('youtube.com')) {
+      if (u.pathname.startsWith('/shorts/')) {
+        return u.pathname.replace('/shorts/', '').split(/[?&#]/)[0] || null;
+      }
+      return u.searchParams.get('v');
+    }
+  } catch (_) { /* fallback abaixo */ }
+  const m = String(url).match(/(?:youtu\.be\/|v=|shorts\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+}
+
 /* ============================================================
-   4. STORAGE (localStorage resiliente)
+   4. STORAGE
    ============================================================ */
 
 function readStorage(key, fallback = []) {
@@ -207,18 +174,104 @@ function loadUserData() {
 }
 
 /* ============================================================
-   5. UI STATE MACHINE
+   5. NORMALIZADORES (JSON → formato interno)
+   ------------------------------------------------------------
+   Todos preservam campos extras. Só derivam o que falta.
    ============================================================ */
 
-/**
- * Retorna o estado visual atual:
- *   'loading' | 'error' | 'empty' | 'no-results' | 'ready'
- * Views de coleções do usuário (histórico, favoritos etc.) são
- * independentes do carregamento JSON, portanto sempre 'ready'.
- */
+function normalizeYouTubeItem(item) {
+  if (!item) return null;
+
+  const videoId = extractYouTubeId(item.url);
+  let thumbnail = item.thumbnail;
+
+  // Se `thumbnail` for a própria URL do vídeo (ou ausente), deriva do ID
+  const looksLikeVideoUrl =
+    !thumbnail ||
+    thumbnail === item.url ||
+    /youtu\.?be/.test(thumbnail) && !/i\.ytimg\.com/.test(thumbnail);
+
+  if (looksLikeVideoUrl) {
+    // mqdefault = 320x180, 16:9 nativo, 100% disponível em qualquer vídeo.
+    thumbnail = videoId ? `${YT_THUMB_BASE}/${videoId}/mqdefault.jpg` : null;
+  }
+
+  return {
+    ...item,
+    thumbnail,
+    channel: item.channel || OFFICIAL_CHANNEL,
+    description: item.description || '',
+    publishedAt: item.publishedAt || null,
+    publishedLabel: item.publishedLabel || null,
+    views: typeof item.views === 'number' ? item.views : null,
+    duration: item.duration || null
+  };
+}
+
+function normalizeYouTubeData(raw) {
+  if (!raw) return { videos: [], shorts: [] };
+
+  // Formato A — array plano
+  if (Array.isArray(raw)) {
+    const videos = [];
+    const shorts = [];
+    for (const item of raw) {
+      if (!item || !item.title || !item.url) continue;
+      const normalized = normalizeYouTubeItem(item);
+      if (!normalized) continue;
+      if (item.type === 'short') shorts.push(normalized);
+      else videos.push(normalized);
+    }
+    return { videos, shorts };
+  }
+
+  // Formato B — objeto { videos, shorts }
+  const videos = (Array.isArray(raw.videos) ? raw.videos : [])
+    .filter(v => v && v.title && v.url)
+    .map(normalizeYouTubeItem)
+    .filter(Boolean);
+
+  const shorts = (Array.isArray(raw.shorts) ? raw.shorts : [])
+    .filter(v => v && v.title && v.url)
+    .map(normalizeYouTubeItem)
+    .filter(Boolean);
+
+  return { videos, shorts };
+}
+
+function normalizeTikTokData(raw) {
+  if (!raw) return [];
+  const list = Array.isArray(raw) ? raw : (Array.isArray(raw.videos) ? raw.videos : []);
+  return list
+    .filter(v => v && v.title && v.url)
+    .map(v => ({
+      ...v,
+      channel: v.channel || OFFICIAL_CHANNEL,
+      description: v.description || '',
+      publishedAt: v.publishedAt || null,
+      publishedLabel: v.publishedLabel || null
+    }));
+}
+
+function normalizeCommunityData(raw) {
+  if (!raw) return [];
+  const list = Array.isArray(raw) ? raw : (Array.isArray(raw.posts) ? raw.posts : []);
+  return list
+    .filter(p => p && (p.text || p.image) && p.url)
+    .map(p => ({
+      ...p,
+      author: p.author || OFFICIAL_CHANNEL,
+      publishedAt: p.publishedAt || null,
+      publishedLabel: p.publishedLabel || null
+    }));
+}
+
+/* ============================================================
+   6. UI STATE MACHINE
+   ============================================================ */
+
 function computeState() {
   if (USER_COLLECTION_VIEWS.includes(state.ui.activeView)) return 'ready';
-
   if (state.ui.loading) return 'loading';
   if (state.ui.error)   return 'error';
 
@@ -244,17 +297,14 @@ function computeState() {
 }
 
 function updateVisibility(uiState) {
-  // 1) Esconde TODOS os estados globais
   ['tubeLoadingState', 'tubeErrorState', 'tubeEmptyState', 'tubeNoResultsState']
     .forEach(id => { const el = $(id); if (el) el.hidden = true; });
 
-  // 2) Esconde TODAS as views (e remove .is-active)
   Object.values(VIEW_TO_CONTAINER).forEach(id => {
     const el = $(id);
     if (el) { el.hidden = true; el.classList.remove('is-active'); }
   });
 
-  // 3) Mostra o estado / view adequado
   switch (uiState) {
     case 'loading':    $('tubeLoadingState').hidden = false; break;
     case 'error':      $('tubeErrorState').hidden   = false; break;
@@ -272,7 +322,7 @@ function updateVisibility(uiState) {
 }
 
 /* ============================================================
-   6. SIDE MENU
+   7. SIDE MENU
    ============================================================ */
 
 let lastFocusedBeforeMenu = null;
@@ -284,7 +334,6 @@ function openSideMenu() {
   if (!menu || !overlay) return;
 
   lastFocusedBeforeMenu = document.activeElement;
-
   menu.classList.add('is-open');
   overlay.classList.add('is-open');
   menu.removeAttribute('inert');
@@ -326,7 +375,6 @@ function toggleSideMenu() {
 function setupMenu() {
   $('tubeHamburgerBtn')?.addEventListener('click', toggleSideMenu);
   $('tubeSideOverlay')?.addEventListener('click', closeSideMenu);
-
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && $('tubeSideMenu')?.classList.contains('is-open')) {
       closeSideMenu();
@@ -335,7 +383,7 @@ function setupMenu() {
 }
 
 /* ============================================================
-   7. VIEW SWITCHING
+   8. VIEW SWITCHING
    ============================================================ */
 
 function updateSideMenuActive(viewName) {
@@ -351,10 +399,8 @@ function updateSideMenuActive(viewName) {
 function focusViewHeader(viewName) {
   const viewId = VIEW_TO_CONTAINER[viewName];
   if (!viewId) return;
-
   const header = document.querySelector(`#${viewId} .tube-view-title`);
   if (!header) return;
-
   header.setAttribute('tabindex', '-1');
   try { header.focus({ preventScroll: true }); } catch (_) {}
   header.addEventListener('blur', () => header.removeAttribute('tabindex'), { once: true });
@@ -362,10 +408,8 @@ function focusViewHeader(viewName) {
 
 function switchView(viewName) {
   if (!VIEW_TO_CONTAINER[viewName]) return;
-
   state.ui.activeView = viewName;
 
-  // Ao entrar em coleções do usuário, limpa busca (UX consistente)
   if (USER_COLLECTION_VIEWS.includes(viewName) && state.ui.searchQuery) {
     state.ui.searchQuery = '';
     const input = $('tubeSearchInput');
@@ -394,7 +438,7 @@ function setupViewSwitching() {
 }
 
 /* ============================================================
-   8. SEARCH
+   9. SEARCH
    ============================================================ */
 
 function normalizeQuery(str) {
@@ -416,14 +460,7 @@ function matchesQuery(item, query) {
 
 function getFilteredData() {
   const q = state.ui.searchQuery;
-  if (!q) {
-    return {
-      youtubeVideos:  state.data.youtubeVideos,
-      youtubeShorts:  state.data.youtubeShorts,
-      tiktoks:        state.data.tiktoks,
-      communityPosts: state.data.communityPosts
-    };
-  }
+  if (!q) return state.data;
   return {
     youtubeVideos:  state.data.youtubeVideos.filter(v => matchesQuery(v, q)),
     youtubeShorts:  state.data.youtubeShorts.filter(v => matchesQuery(v, q)),
@@ -434,13 +471,10 @@ function getFilteredData() {
 
 function performSearch(query) {
   state.ui.searchQuery = String(query || '').trim();
-
-  // Busca sempre exibe resultados na Home
   if (state.ui.searchQuery && state.ui.activeView !== 'home') {
     state.ui.activeView = 'home';
     updateSideMenuActive('home');
   }
-
   renderAll();
 }
 
@@ -450,7 +484,6 @@ function setupSearch() {
   if (!form || !input) return;
 
   const debounced = debounce(() => performSearch(input.value), 220);
-
   input.addEventListener('input', debounced);
   input.addEventListener('search', () => performSearch(input.value));
 
@@ -467,7 +500,7 @@ function setupSearch() {
 }
 
 /* ============================================================
-   9. VOICE SEARCH
+   10. VOICE SEARCH
    ============================================================ */
 
 function setupVoiceSearch() {
@@ -491,7 +524,6 @@ function setupVoiceSearch() {
   recognition.maxAlternatives = 1;
 
   let listening = false;
-
   const stop = () => {
     listening = false;
     btn.classList.remove('is-listening');
@@ -499,15 +531,11 @@ function setupVoiceSearch() {
   };
 
   btn.addEventListener('click', () => {
-    if (listening) {
-      try { recognition.stop(); } catch (_) {}
-      return;
-    }
+    if (listening) { try { recognition.stop(); } catch (_) {} return; }
     listening = true;
     btn.classList.add('is-listening');
     btn.setAttribute('aria-pressed', 'true');
-    try { recognition.start(); }
-    catch (_) { stop(); }
+    try { recognition.start(); } catch (_) { stop(); }
   });
 
   recognition.addEventListener('result', (e) => {
@@ -517,18 +545,25 @@ function setupVoiceSearch() {
       performSearch(transcript);
     }
   });
-
-  recognition.addEventListener('error',   () => stop());
-  recognition.addEventListener('end',     () => stop());
+  recognition.addEventListener('error', () => stop());
+  recognition.addEventListener('end',   () => stop());
 }
 
 /* ============================================================
-   10. DATA LOADING (JSON)
+   11. DATA LOADING
+   ------------------------------------------------------------
+   `tiktok.json` e `ytubeComunity.json` são OPCIONAIS:
+   - 404 → tratado como array vazio
+   - erro de rede nesses arquivos → também ignorado (vira vazio)
+   `youtube.json` é OBRIGATÓRIO. Se falhar, cai em estado de erro.
    ============================================================ */
 
-async function fetchJSON(path) {
+async function fetchJSON(path, { optional = false } = {}) {
   const res = await fetch(path, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`HTTP ${res.status} em ${path}`);
+  if (!res.ok) {
+    if (optional && res.status === 404) return null;
+    throw new Error(`HTTP ${res.status} em ${path}`);
+  }
   return res.json();
 }
 
@@ -538,20 +573,31 @@ async function loadData() {
   renderAll();
 
   try {
-    const [yt, tt, comm] = await Promise.all([
+    const [ytR, ttR, commR] = await Promise.allSettled([
       fetchJSON(JSON_PATHS.youtube),
-      fetchJSON(JSON_PATHS.tiktok),
-      fetchJSON(JSON_PATHS.community)
+      fetchJSON(JSON_PATHS.tiktok,    { optional: true }),
+      fetchJSON(JSON_PATHS.community, { optional: true })
     ]);
 
-    state.data.youtubeVideos  = (Array.isArray(yt?.videos) ? yt.videos : [])
-      .filter(v => v && v.title && v.url);
-    state.data.youtubeShorts  = (Array.isArray(yt?.shorts) ? yt.shorts : [])
-      .filter(v => v && v.title && v.url);
-    state.data.tiktoks        = (Array.isArray(tt?.videos) ? tt.videos : [])
-      .filter(v => v && v.title && v.url);
-    state.data.communityPosts = (Array.isArray(comm?.posts) ? comm.posts : [])
-      .filter(p => p && (p.text || p.image) && p.url);
+    // YouTube é obrigatório
+    if (ytR.status === 'rejected') throw ytR.reason;
+
+    const yt = normalizeYouTubeData(ytR.value);
+    const tt = normalizeTikTokData(ttR.status === 'fulfilled' ? ttR.value : null);
+    const cm = normalizeCommunityData(commR.status === 'fulfilled' ? commR.value : null);
+
+    state.data.youtubeVideos  = yt.videos;
+    state.data.youtubeShorts  = yt.shorts;
+    state.data.tiktoks        = tt;
+    state.data.communityPosts = cm;
+
+    // Avisos silenciosos no console (não bloqueiam o carregamento)
+    if (ttR.status === 'rejected') {
+      console.info('[FGP][tube] tiktok.json ausente ou inválido (opcional).');
+    }
+    if (commR.status === 'rejected') {
+      console.info('[FGP][tube] ytubeComunity.json ausente ou inválido (opcional).');
+    }
 
     state.ui.loading = false;
     renderAll();
@@ -568,12 +614,11 @@ function setupRetry() {
 }
 
 /* ============================================================
-   11. CARD RENDERING
+   12. CARD RENDERING
    ============================================================ */
 
 function thumbHtml(item, opts = {}) {
   const { vertical = false, icon = 'fas fa-play' } = opts;
-
   if (item.thumbnail) {
     return `<img src="${escapeAttr(item.thumbnail)}" alt="" loading="lazy" class="tube-thumb-img" />`;
   }
@@ -585,7 +630,6 @@ function renderYoutubeCard(video) {
   const durationBadge = video.duration
     ? `<span class="tube-badge tube-badge-duration" aria-hidden="true">${escapeHtml(video.duration)}</span>`
     : '';
-
   const viewsLabel = formatViews(video.views);
   const viewsText  = viewsLabel ? `${viewsLabel} visualizações` : 'Visualizações indisponíveis';
 
@@ -605,7 +649,7 @@ function renderYoutubeCard(video) {
             <i class="fab fa-youtube" aria-hidden="true"></i>
             <span>${escapeHtml(video.channel || OFFICIAL_CHANNEL)}</span>
           </span>
-          <span class="tube-date">${escapeHtml(formatDate(video.publishedAt))}</span>
+          <span class="tube-date">${escapeHtml(formatWhen(video))}</span>
           <span class="tube-views">${escapeHtml(viewsText)}</span>
         </div>
       </div>
@@ -655,6 +699,9 @@ function renderCommunityCard(post) {
   const imageHtml = post.image
     ? `<img src="${escapeAttr(post.image)}" alt="" loading="lazy" class="tube-thumb-img" />`
     : `<span>Sem imagem</span>`;
+  const datetimeAttr = post.publishedAt
+    ? `datetime="${escapeAttr(post.publishedAt)}"`
+    : '';
 
   return `
     <article class="tube-community-card" data-id="${escapeAttr(post.id || '')}" data-type="community">
@@ -664,8 +711,8 @@ function renderCommunityCard(post) {
         </span>
         <div class="tube-community-meta">
           <strong class="tube-community-author">${escapeHtml(post.author || OFFICIAL_CHANNEL)}</strong>
-          <time class="tube-community-date" datetime="${escapeAttr(post.publishedAt || '')}">
-            ${escapeHtml(formatDate(post.publishedAt))}
+          <time class="tube-community-date" ${datetimeAttr}>
+            ${escapeHtml(formatWhen(post))}
           </time>
         </div>
       </header>
@@ -688,14 +735,13 @@ function renderCommunityCard(post) {
 }
 
 /* ============================================================
-   12. SECTION RENDERING (Home)
+   13. SECTION RENDERING (Home)
    ============================================================ */
 
 function renderYoutubeSection(items) {
   const section = $('tube-youtube-section');
   const grid    = $('youtubeGrid');
   if (!section || !grid) return;
-
   if (items.length === 0) { section.hidden = true; return; }
   section.hidden = false;
   grid.innerHTML = items.map(renderYoutubeCard).join('');
@@ -705,7 +751,6 @@ function renderShortsSection(items) {
   const section = $('tube-shorts-section');
   const grid    = $('shortsGrid');
   if (!section || !grid) return;
-
   if (items.length === 0) { section.hidden = true; return; }
   section.hidden = false;
   grid.innerHTML = items.map(renderShortCard).join('');
@@ -715,7 +760,6 @@ function renderTiktokSection(items) {
   const section = $('tube-tiktok-section');
   const grid    = $('tiktokGrid');
   if (!section || !grid) return;
-
   if (items.length === 0) { section.hidden = true; return; }
   section.hidden = false;
   grid.innerHTML = items.map(renderTiktokCard).join('');
@@ -725,7 +769,6 @@ function renderCommunitySection(items) {
   const section = $('tube-community-section');
   const grid    = $('communityGrid');
   if (!section || !grid) return;
-
   if (items.length === 0) { section.hidden = true; return; }
   section.hidden = false;
   grid.innerHTML = items.map(renderCommunityCard).join('');
@@ -740,23 +783,18 @@ function renderHomeView() {
 }
 
 /* ============================================================
-   13. USER COLLECTIONS
+   14. USER COLLECTIONS
    ============================================================ */
 
 function renderCollectionGrid(gridId, emptyId, items) {
   const grid  = $(gridId);
   const empty = $(emptyId);
   if (!grid || !empty) return;
-
-  if (items.length === 0) {
-    grid.innerHTML = '';
-    empty.hidden = false;
-    return;
-  }
+  if (items.length === 0) { grid.innerHTML = ''; empty.hidden = false; return; }
   empty.hidden = true;
   grid.innerHTML = items.map(item => {
-    if (item.type === 'short')  return renderShortCard(item);
-    if (item.type === 'tiktok') return renderTiktokCard(item);
+    if (item.type === 'short')     return renderShortCard(item);
+    if (item.type === 'tiktok')    return renderTiktokCard(item);
     if (item.type === 'community') return renderCommunityCard(item);
     return renderYoutubeCard(item);
   }).join('');
@@ -765,11 +803,9 @@ function renderCollectionGrid(gridId, emptyId, items) {
 function renderHistory() {
   renderCollectionGrid('historyGrid', 'historyEmptyState', state.user.history);
 }
-
 function renderFavorites() {
   renderCollectionGrid('favoritesGrid', 'favoritesEmptyState', state.user.favorites);
 }
-
 function renderWatchLater() {
   renderCollectionGrid('watchLaterGrid', 'watchLaterEmptyState', state.user.watchLater);
 }
@@ -778,13 +814,8 @@ function renderPlaylists() {
   const grid  = $('playlistsGrid');
   const empty = $('playlistsEmptyState');
   if (!grid || !empty) return;
-
   const items = state.user.playlists;
-  if (items.length === 0) {
-    grid.innerHTML = '';
-    empty.hidden = false;
-    return;
-  }
+  if (items.length === 0) { grid.innerHTML = ''; empty.hidden = false; return; }
   empty.hidden = true;
   grid.innerHTML = items.map(p => `
     <article class="tube-playlist-card" data-id="${escapeAttr(p.id || '')}">
@@ -795,31 +826,29 @@ function renderPlaylists() {
 }
 
 /* ============================================================
-   14. RENDER ALL
+   15. RENDER ALL
    ============================================================ */
 
 function renderAll() {
   const uiState = computeState();
   updateVisibility(uiState);
-
   if (uiState !== 'ready') return;
 
   switch (state.ui.activeView) {
-    case 'home':          renderHomeView();      break;
-    case 'history':       renderHistory();       break;
-    case 'playlists':     renderPlaylists();     break;
-    case 'watch-later':   renderWatchLater();    break;
-    case 'favorites':     renderFavorites();     break;
+    case 'home':        renderHomeView();   break;
+    case 'history':     renderHistory();    break;
+    case 'playlists':   renderPlaylists();  break;
+    case 'watch-later': renderWatchLater(); break;
+    case 'favorites':   renderFavorites();  break;
   }
 }
 
 /* ============================================================
-   15. INIT
+   16. INIT
    ============================================================ */
 
 function init() {
-  console.log('[FGP][tube] Inicializando FGP Tube (Etapa 3)');
-
+  console.log('[FGP][tube] Inicializando FGP Tube (v2 — adaptado)');
   loadUserData();
   setupMenu();
   setupViewSwitching();
