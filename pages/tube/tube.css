@@ -1377,3 +1377,16 @@ a {
     --text-muted: #cbd5e1;
   }
 }
+
+
+/* ============================================================
+   IMAGENS DE MINIATURA REAIS
+   (adicionado na v2 para suportar thumbnails do JSON)
+   ============================================================ */
+
+.tube-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
