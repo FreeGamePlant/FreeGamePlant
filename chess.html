@@ -96,7 +96,10 @@
       Q:[[0,.08],[.35,.08],[.38,.16],[.27,.22],[.25,.48],[.36,.54],[.28,.6],[.21,.56],[.15,.64],[.08,.56],[0,.61],[-.07,.56],[-.14,.64],[-.21,.56],[-.28,.6],[-.35,.54],[-.25,.48],[-.27,.22],[-.35,.16],[0,.08]],
       K:[[0,.08],[.36,.08],[.39,.16],[.27,.22],[.24,.48],[.14,.55],[.14,.65],[.23,.65],[.23,.72],[.14,.72],[.14,.81],[.06,.81],[.06,.72],[-.06,.72],[-.06,.81],[-.14,.81],[-.14,.72],[-.23,.72],[-.23,.65],[-.14,.65],[-.14,.55],[-.24,.48],[-.27,.22],[-.36,.16],[0,.08]]
     };
-    function lathePiece(type,color){
+    function lathePiece(type, color){
+      type = String(type).toUpperCase();
+      const group = new THREE.Group();
+      const main = pieceMaterials[color], accent = accentMaterials[color];
       const group=new THREE.Group(); const main=pieceMaterials[color], accent=accentMaterials[color];
       const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.12,32),accent);base.position.y=.07;group.add(base);
       const profile=pieceShapes[type].map(([r,y])=>new THREE.Vector2(Math.max(.015,r),y));
