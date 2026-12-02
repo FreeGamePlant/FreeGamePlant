@@ -96,32 +96,125 @@
       Q:[[0,.08],[.35,.08],[.38,.16],[.27,.22],[.25,.48],[.36,.54],[.28,.6],[.21,.56],[.15,.64],[.08,.56],[0,.61],[-.07,.56],[-.14,.64],[-.21,.56],[-.28,.6],[-.35,.54],[-.25,.48],[-.27,.22],[-.35,.16],[0,.08]],
       K:[[0,.08],[.36,.08],[.39,.16],[.27,.22],[.24,.48],[.14,.55],[.14,.65],[.23,.65],[.23,.72],[.14,.72],[.14,.81],[.06,.81],[.06,.72],[-.06,.72],[-.06,.81],[-.14,.81],[-.14,.72],[-.23,.72],[-.23,.65],[-.14,.65],[-.14,.55],[-.24,.48],[-.27,.22],[-.36,.16],[0,.08]]
     };
-    function lathePiece(type, color){
-      type = String(type).toUpperCase();
-      const group = new THREE.Group();
-      const main = pieceMaterials[color], accent = accentMaterials[color];
-      const group=new THREE.Group(); const main=pieceMaterials[color], accent=accentMaterials[color];
-      const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.12,32),accent);base.position.y=.07;group.add(base);
-      const profile=pieceShapes[type].map(([r,y])=>new THREE.Vector2(Math.max(.015,r),y));
-      const body=new THREE.Mesh(new THREE.LatheGeometry(profile,32),main);body.castShadow=true;body.receiveShadow=true;group.add(body);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.27,.025,8,32),accent);ring.rotation.x=Math.PI/2;ring.position.y=.24;group.add(ring);
-      if(type==='P'||type==='B'||type==='Q'){
-        const orb=new THREE.Mesh(new THREE.SphereGeometry(type==='Q'?.095:.12,20,16),accent);orb.position.y=type==='P'?.68:type==='B'?.72:.69;orb.castShadow=true;group.add(orb);
-      }
-      if(type==='N'){
-        // A sculpted knight bust: mane, muzzle and ears, kept procedural and lightweight.
-        const body=new THREE.Mesh(new THREE.CylinderGeometry(.18,.26,.48,16),main);body.position.set(0,.39,0);body.castShadow=true;group.add(body);
-        const head=new THREE.Mesh(new THREE.SphereGeometry(.22,20,16),main);head.scale.set(.82,1.12,1.05);head.position.set(0,.69,-.04);head.castShadow=true;group.add(head);
-        const muzzle=new THREE.Mesh(new THREE.ConeGeometry(.12,.28,12),accent);muzzle.rotation.x=-Math.PI/2;muzzle.rotation.z=Math.PI; muzzle.position.set(0,.66,-.25);group.add(muzzle);
-        for(const x of [-.12,.12]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.07,.22,10),main);ear.position.set(x,.91,-.02);ear.rotation.z=x<0?.2:-.2;group.add(ear)}
-        const mane=new THREE.Mesh(new THREE.ConeGeometry(.18,.43,12),accent);mane.rotation.x=-.3;mane.position.set(0,.73,.12);group.add(mane);
-      }
-      if(type==='R'){
-        for(let i=0;i<4;i++){const merlon=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,.13),accent);const a=i*Math.PI/2;merlon.position.set(Math.cos(a)*.23,.66,Math.sin(a)*.23);group.add(merlon)}
-      }
-      group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.square=''}});
-      return group;
+function lathePiece(type, color) {
+  type = String(type).toUpperCase();
+
+  const group = new THREE.Group();
+  const main = pieceMaterials[color];
+  const accent = accentMaterials[color];
+
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(.34, .4, .12, 32),
+    accent
+  );
+  base.position.y = .07;
+  group.add(base);
+
+  // O formato N não existe em pieceShapes; o perfil padrão evita
+  // chamar .map() em undefined. Os detalhes do cavalo são montados abaixo.
+  const shape = pieceShapes[type] || [
+    [0, .08], [.34, .08], [.38, .16], [.27, .22],
+    [.2, .42], [.15, .52], [.08, .6], [0, .65]
+  ];
+  const profile = shape.map(([r, y]) =>
+    new THREE.Vector2(Math.max(.015, r), y)
+  );
+
+  const latheBody = new THREE.Mesh(
+    new THREE.LatheGeometry(profile, 32),
+    main
+  );
+  latheBody.castShadow = true;
+  latheBody.receiveShadow = true;
+  group.add(latheBody);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(.27, .025, 8, 32),
+    accent
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = .24;
+  group.add(ring);
+
+  if (type === 'P' || type === 'B' || type === 'Q') {
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(type === 'Q' ? .095 : .12, 20, 16),
+      accent
+    );
+    orb.position.y = type === 'P' ? .68 : type === 'B' ? .72 : .69;
+    orb.castShadow = true;
+    group.add(orb);
+  }
+
+  if (type === 'N') {
+    const knightBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(.18, .26, .48, 16),
+      main
+    );
+    knightBody.position.set(0, .39, 0);
+    knightBody.castShadow = true;
+    group.add(knightBody);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.22, 20, 16), main);
+    head.scale.set(.82, 1.12, 1.05);
+    head.position.set(0, .69, -.04);
+    head.castShadow = true;
+    group.add(head);
+
+    const muzzle = new THREE.Mesh(
+      new THREE.ConeGeometry(.12, .28, 12),
+      accent
+    );
+    muzzle.rotation.x = -Math.PI / 2;
+    muzzle.rotation.z = Math.PI;
+    muzzle.position.set(0, .66, -.25);
+    group.add(muzzle);
+
+    for (const x of [-.12, .12]) {
+      const ear = new THREE.Mesh(
+        new THREE.ConeGeometry(.07, .22, 10),
+        main
+      );
+      ear.position.set(x, .91, -.02);
+      ear.rotation.z = x < 0 ? .2 : -.2;
+      group.add(ear);
     }
+
+    const mane = new THREE.Mesh(
+      new THREE.ConeGeometry(.18, .43, 12),
+      accent
+    );
+    mane.rotation.x = -.3;
+    mane.position.set(0, .73, .12);
+    group.add(mane);
+  }
+
+  if (type === 'R') {
+    for (let i = 0; i < 4; i++) {
+      const merlon = new THREE.Mesh(
+        new THREE.BoxGeometry(.13, .13, .13),
+        accent
+      );
+      const angle = i * Math.PI / 2;
+      merlon.position.set(
+        Math.cos(angle) * .23,
+        .66,
+        Math.sin(angle) * .23
+      );
+      group.add(merlon);
+    }
+  }
+
+  group.traverse(object => {
+    if (object.isMesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+      object.userData.square = '';
+    }
+  });
+
+  return group;
+}
     function positionFor(square){const file=square.charCodeAt(0)-97,rank=8-Number(square[1]);return new THREE.Vector3(file-3.5,.12,rank-3.5)}
     function createPiece(piece,square){const group=lathePiece(piece.type,piece.color);group.position.copy(positionFor(square));group.userData.square=square;group.traverse(o=>{if(o.isMesh)o.userData.square=square});scene.add(group);pieceGroups.set(square,group);return group}
 
