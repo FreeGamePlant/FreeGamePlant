@@ -833,7 +833,49 @@
 
       <div class="tube-video-grid" id="favoritesGrid" data-source="favorites" aria-live="polite"></div>
     </div>
+<!-- ============================================================
+     MODAL DE REPRODUÇÃO (player in-page)
+     ============================================================ -->
+<div
+  class="tube-player-overlay"
+  id="tubePlayerOverlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="tubePlayerTitle"
+  aria-hidden="true"
+  inert
+>
+  <div class="tube-player-shell">
+    <header class="tube-player-header">
+      <h2 class="tube-player-title" id="tubePlayerTitle">Reprodução</h2>
+      <button
+        type="button"
+        class="tube-player-close"
+        id="tubePlayerCloseBtn"
+        aria-label="Fechar reprodutor"
+      >
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+    </header>
 
+    <div class="tube-player-stage" id="tubePlayerStage">
+      <!-- Iframe do YouTube ou TikTok é injetado aqui pelo JS -->
+    </div>
+
+    <div class="tube-player-meta" id="tubePlayerMeta">
+      <!-- Título, canal, plataforma e link oficial opcional -->
+    </div>
+
+    <!-- Tela final personalizada da FGP (oculta por padrão) -->
+    <div class="tube-player-endscreen" id="tubePlayerEndscreen" hidden>
+      <header class="tube-player-endscreen-header">
+        <i class="fas fa-film" aria-hidden="true"></i>
+        <h3>Continue assistindo na FGP</h3>
+      </header>
+      <div class="tube-player-recommendations" id="tubePlayerRecommendations"></div>
+    </div>
+  </div>
+</div>
   </main>
 
   <!-- ============================================================
