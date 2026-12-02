@@ -1390,3 +1390,199 @@ a {
   object-fit: cover;
   display: block;
 }
+
+
+/* ============================================================
+   18. REPRODUTOR IN-PAGE (modal)
+   ============================================================ */
+
+.tube-player-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tube-player-overlay.is-open {
+  display: flex;
+}
+
+.tube-player-shell {
+  width: 100%;
+  max-width: 960px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  margin: auto;
+}
+
+.tube-player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tube-player-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tube-player-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bg-soft);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition-fast);
+}
+
+.tube-player-close:hover,
+.tube-player-close:focus-visible {
+  background: var(--bg-card-hover);
+}
+
+/* Palco do player: 16:9 para vídeos, 9:16 para Shorts/TikTok */
+.tube-player-stage {
+  position: relative;
+  background: #000;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.tube-player-stage.is-vertical {
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  margin: 0 auto;
+}
+
+.tube-player-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.tube-player-meta {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.tube-player-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Tela final personalizada */
+.tube-player-endscreen {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.tube-player-endscreen-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+}
+
+.tube-player-endscreen-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tube-player-recommendations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.tube-player-recommendation {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.tube-player-recommendation:hover,
+.tube-player-recommendation:focus-visible {
+  border-color: var(--primary);
+  background: var(--bg-card-hover);
+}
+
+.tube-player-recommendation-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.tube-player-recommendation-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tube-player-recommendation-title {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .tube-player-recommendations {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .tube-player-recommendations {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tube-player-stage.is-vertical {
+    max-width: 420px;
+  }
+}
