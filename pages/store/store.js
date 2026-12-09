@@ -55,7 +55,7 @@
         dev: "Elai Leonel Figueroa - Free Game Plant",
         downloadsList: [
           { name: "Acesso Antecipado! - Play Store", icon: "fab fa-google-play",
-            url: "mailto:freegameplantplaystory@gmail.com?subject=Ajuda com SIU2D&body=Olá,%20não%20encontrei%20o%20jogo%20na%20Play%20Store.",
+            url: "mailto:freegameplantplaystory@gmail.com?subject=Ol%C3%A1!%20quero%20acesso%20antecipado%20ao%20TLOA!&body=Quero%20participar%20do%20teste!",
             type: "external" },
           { name: "Android APK - Play Store", icon: "fab fa-google-play",
             url: "https://play.google.com/store/apps/details?id=com.freegameplant.tloa&hl=pt_BR", type: "external" },
