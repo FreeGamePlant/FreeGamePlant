@@ -3079,3 +3079,52 @@ textarea:focus-visible {
     bottom: 145px;
   }
 }
+
+
+/* ============================================================
+   37. APRESENTAÇÃO COMERCIAL — PORTFÓLIO, EQUIPE, FAQ E CTA
+   ============================================================ */
+.portfolio-section { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--primary) 4%, transparent), transparent); }
+.portfolio-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.portfolio-card { display:flex; flex-direction:column; min-height:330px; padding:26px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); transition:var(--transition); }
+.portfolio-card:hover { transform:translateY(-5px); border-color:var(--primary); background:var(--surface-strong); }
+.portfolio-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:22px; }
+.portfolio-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; color:var(--primary); background:var(--primary-soft); font-size:1.25rem; }
+.portfolio-status { padding:5px 9px; border-radius:99px; color:var(--success); background:color-mix(in srgb,var(--success) 12%,transparent); font-size:.68rem; font-weight:800; }
+.portfolio-status.in-progress { color:var(--warning); background:color-mix(in srgb,var(--warning) 12%,transparent); }
+.portfolio-card h3 { margin-bottom:10px; font-size:1.08rem; }
+.portfolio-card p { color:var(--text-muted); font-size:.88rem; line-height:1.65; }
+.portfolio-card ul { display:grid; gap:7px; margin:0 0 20px; padding-left:18px; color:var(--text-muted); font-size:.8rem; }
+.portfolio-link { display:inline-flex; align-items:center; gap:8px; width:fit-content; margin-top:auto; color:var(--primary); font-size:.85rem; font-weight:800; }
+.portfolio-link:hover { color:var(--accent); }
+.portfolio-note { margin-top:auto; color:var(--text-dim); font-size:.78rem; line-height:1.5; }
+.portfolio-disclaimer { margin:22px auto 0; color:var(--text-dim); text-align:center; font-size:.78rem; }
+.team-panel, .trust-panel { display:flex; align-items:flex-start; gap:22px; max-width:900px; margin:0 auto; padding:30px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); }
+.team-panel-icon, .trust-icon { display:grid; place-items:center; flex:0 0 58px; width:58px; height:58px; border-radius:17px; color:var(--primary); background:var(--primary-soft); font-size:1.45rem; }
+.team-panel h3 { margin-bottom:8px; }
+.team-panel p, .trust-panel p { color:var(--text-muted); font-size:.9rem; line-height:1.7; }
+.trust-panel { align-items:center; border-color:color-mix(in srgb,var(--accent) 25%,var(--border)); }
+.trust-icon { color:var(--accent); background:var(--accent-soft); }
+.trust-panel .section-eyebrow { display:inline-block; margin-bottom:8px; }
+.trust-panel .section-title { font-size:1.45rem; }
+.trust-panel p { margin-bottom:0; }
+.faq-list { display:grid; gap:12px; max-width:900px; margin:0 auto; }
+.faq-item { border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); overflow:hidden; }
+.faq-item summary { position:relative; padding:18px 52px 18px 20px; cursor:pointer; list-style:none; font-size:.92rem; font-weight:750; }
+.faq-item summary::-webkit-details-marker { display:none; }
+.faq-item summary::after { content:"+"; position:absolute; right:20px; top:50%; transform:translateY(-50%); color:var(--primary); font-size:1.4rem; font-weight:500; }
+.faq-item[open] summary::after { content:"−"; }
+.faq-item[open] summary { color:var(--primary); border-bottom:1px solid var(--border); }
+.faq-item p { margin:0; padding:16px 20px 20px; color:var(--text-muted); font-size:.88rem; line-height:1.7; }
+.contact-primary-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:26px auto 34px; }
+.contact-primary-actions .btn-primary, .contact-primary-actions .btn-outline { min-height:48px; }
+@media(max-width:900px) { .portfolio-grid { grid-template-columns:1fr 1fr; } }
+@media(max-width:640px) {
+  .portfolio-grid { grid-template-columns:1fr; }
+  .portfolio-card { min-height:0; }
+  .team-panel, .trust-panel { flex-direction:column; padding:23px; }
+  .contact-primary-actions { flex-direction:column; }
+  .contact-primary-actions .btn-primary, .contact-primary-actions .btn-outline { width:100%; justify-content:center; white-space:normal; text-align:center; }
+  .faq-item summary { padding:16px 44px 16px 16px; }
+  .faq-item p { padding:14px 16px 17px; }
+}
