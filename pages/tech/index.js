@@ -35,6 +35,7 @@ function bindJourneyTriggers() {
   const resetStart = () => openJourney({ reset: false });
 
   $('heroStartBtn')?.addEventListener('click', resetStart);
+  $('contactStartBtn')?.addEventListener('click', resetStart);
   $('sideMenuStartBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     // Fecha o menu lateral se estiver aberto
