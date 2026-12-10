@@ -42,10 +42,25 @@
     .card p { font-size:.92rem; }
     .universe-list { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:28px; }
     .universe-list span { padding:8px 13px; border:1px solid var(--border); border-radius:99px; color:var(--muted); background:var(--surface); font-size:.84rem; }
+    .universe-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:30px; }
+    .universe-card { position:relative; overflow:hidden; padding:24px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025)); }
+    .universe-card:before { content:""; position:absolute; inset:0 auto 0 0; width:3px; background:var(--purple); opacity:.9; }
+    .universe-card h3 { margin-bottom:7px; font-size:1.12rem; }
+    .universe-card p { color:var(--muted); font-size:.91rem; }
+    .universe-card .tag { display:inline-block; margin-bottom:12px; color:var(--purple); font-size:.68rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+    .universe-card .cast { margin-top:11px; color:rgba(241,245,249,.82); font-size:.8rem; }
+    .production-panel { display:grid; grid-template-columns:1.2fr .8fr; gap:22px; align-items:center; padding:30px; border:1px solid rgba(192,132,252,.28); border-radius:20px; background:linear-gradient(120deg,rgba(192,132,252,.11),rgba(255,255,255,.025)); }
+    .production-panel p { color:var(--muted); }
+    .status { display:inline-flex; margin-bottom:12px; padding:6px 10px; border:1px solid rgba(250,204,21,.3); border-radius:99px; color:#facc15; background:rgba(250,204,21,.08); font-size:.7rem; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+    .production-side { padding:20px; border:1px solid var(--border); border-radius:16px; background:rgba(10,14,23,.45); }
+    .production-side strong { display:block; margin-bottom:7px; }
+    .production-side p { font-size:.88rem; }
+    .creator-note { margin-top:18px; padding:22px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+    .creator-note p { color:var(--muted); }
     .callout { padding:30px; border:1px solid rgba(192,132,252,.3); border-radius:20px; background:linear-gradient(135deg,rgba(192,132,252,.12),rgba(34,197,94,.05)); text-align:center; }
     .callout p { max-width:700px; margin:0 auto 18px; }
     .footer { padding:28px 0; border-top:1px solid var(--border); color:var(--muted); text-align:center; font-size:.84rem; }
-    @media(max-width:760px) { .header { align-items:flex-start; flex-direction:column; padding:13px 20px; } .nav { gap:12px; font-size:.82rem; } .hero { padding:76px 0 60px; } .grid { grid-template-columns:1fr; } .section { padding:52px 0; } }
+    @media(max-width:760px) { .header { align-items:flex-start; flex-direction:column; padding:13px 20px; } .nav { gap:12px; font-size:.82rem; } .hero { padding:76px 0 60px; } .grid,.universe-grid,.production-panel { grid-template-columns:1fr; } .section { padding:52px 0; } }
   </style>
 </head>
 <body>
@@ -58,6 +73,7 @@
       <a href="../index.html">Início FGP</a>
       <a href="#atuacao">O que fazemos</a>
       <a href="#universos">Universos</a>
+      <a href="#producoes">Produções</a>
       <a href="#conexao">Conexões</a>
     </nav>
   </header>
@@ -94,15 +110,42 @@
       <div class="container">
         <div class="section-head">
           <small>Criações FGP</small>
-          <h2>Um universo de possibilidades.</h2>
-          <p>As franquias e projetos da FGP podem ter identidades, estilos e públicos próprios, conectados pela criatividade da organização.</p>
-          <div class="universe-list">
-            <span>Ovynay</span><span>World of Iales</span><span>Dinoelai Pangea</span><span>Vector</span><span>Bluetran</span><span>Capitão Pato</span><span>Dr. Plant</span>
-          </div>
+          <h2>Franquias com mundos próprios.</h2>
+          <p>Cada universo possui sua própria identidade, personagens e possibilidades narrativas. Alguns podem se expandir por jogos, animações e histórias.</p>
         </div>
+        <div class="universe-grid">
+          <article class="universe-card"><span class="tag">Aventura e fantasia</span><h3>Ovynay</h3><p>Acompanha Ovynay, protagonista que utiliza um cajado com oito poderes curvatórios, ao lado de aliados e diante de seus próprios antagonistas.</p><div class="cast">Personagens: Ovynay, Bawrloty, Cartolino, Iales, Laika, Maykey e Elayte.</div></article>
+          <article class="universe-card"><span class="tag">Fantasia e dimensões</span><h3>World of Iales</h3><p>Um universo ligado a Iales, a Super Morte, e aos seus filhos criados por ele: Joker Pawn e Makemake.</p><div class="cast">Personagens: Iales, Joker Pawn e Makemake.</div></article>
+          <article class="universe-card"><span class="tag">Pré-história e aventura</span><h3>Dinoelai Pangea</h3><p>Um mundo protagonizado por dinossauros, com Dinoelai e seu amigo e co-protagonista Dilo Loco.</p><div class="cast">Personagens: Dinoelai e Dilo Loco.</div></article>
+          <article class="universe-card"><span class="tag">Mundo dos insetoides</span><h3>Vector</h3><p>Uma aventura ambientada no planeta dos insetoides, com Vector no centro da história e Dr. Coocroash como antagonista.</p><div class="cast">Personagens: Vector e Dr. Coocroash.</div></article>
+          <article class="universe-card"><span class="tag">Poderes naturais</span><h3>Bluetran</h3><p>Uma criação cujo protagonista controla ondas, vibrações e plantas.</p><div class="cast">Personagem: Bluetran.</div></article>
+          <article class="universe-card"><span class="tag">Aventura medieval</span><h3>Capitão Pato</h3><p>Uma aventura de pirataria em um universo medieval habitado por animais.</p><div class="cast">Personagem: Capitão Pato.</div></article>
+          <article class="universe-card"><span class="tag">Mundo colossal</span><h3>Dr. Plant</h3><p>Uma história protagonizada por Dr. Plant em um mundo de proporções colossais.</p><div class="cast">Personagem: Dr. Plant.</div></article>
+          <article class="universe-card"><span class="tag">Humor e personagens</span><h3>FGP AH</h3><p>Um universo de humor e personagens peculiares, incluindo uma gangue liderada por um esqueleto detetive.</p><div class="cast">Personagens: The Carlos Costela, Rib-Breaker, Carlinhos, Dark Bishop, Elon Paper e Hairy Wolf Rib.</div></article>
+        </div>
+        <div class="creator-note"><h3>Uma identidade que conecta tudo</h3><p>Master Flower é o avatar e narrador da FGP, fazendo a conexão institucional entre diferentes projetos e produções.</p></div>
       </div>
     </section>
 
+
+    <section class="section" id="producoes">
+      <div class="container">
+        <div class="section-head">
+          <small>Projetos e produções</small>
+          <h2>Ideias que saem do papel.</h2>
+          <p>A FGP Entertainment desenvolve suas criações em diferentes estágios. O status de cada projeto deve ser apresentado com transparência.</p>
+        </div>
+        <div class="production-panel">
+          <div>
+            <span class="status">Em desenvolvimento</span>
+            <h2>Chess RPG</h2>
+            <p>Uma experiência de RPG construída a partir do universo do xadrez, com exploração, personagens, diálogos, inventários e batalhas. O projeto utiliza personagens de World of Iales, incluindo Joker Pawn e Makemake.</p>
+          </div>
+          <aside class="production-side"><strong>Desenvolvimento em andamento</strong><p>O projeto ainda está em construção. Esta apresentação não representa um lançamento público nem uma versão final disponível.</p></aside>
+        </div>
+        <div class="creator-note"><h3>Do conceito à experiência</h3><p>As produções podem passar por etapas de conceito, prototipagem, desenvolvimento, revisão e lançamento. Nem toda ideia apresentada representa um produto já disponível.</p></div>
+      </div>
+    </section>
     <section class="section" id="conexao">
       <div class="container">
         <div class="callout">
