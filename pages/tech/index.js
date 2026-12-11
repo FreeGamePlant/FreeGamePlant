@@ -103,6 +103,8 @@ function bindJourneyOverlayDismiss() {
    ============================================================ */
 function initSectionExperience() {
   const progress = document.getElementById('techScrollProgress');
+  const header = document.getElementById('siteHeader');
+  const backToTop = document.getElementById('techBackToTop');
   const navLinks = [...document.querySelectorAll('.main-nav a[href^="#"]')];
   const sections = navLinks
     .map(link => document.querySelector(link.getAttribute('href')))
@@ -113,6 +115,8 @@ function initSectionExperience() {
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
     if (progress) progress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    header?.classList.toggle('is-scrolled', window.scrollY > 24);
+    if (backToTop) backToTop.hidden = window.scrollY < Math.max(420, window.innerHeight * 0.65);
     ticking = false;
   };
   window.addEventListener('scroll', () => {
@@ -122,6 +126,10 @@ function initSectionExperience() {
     }
   }, { passive: true });
   updateProgress();
+
+  backToTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 
   if (!('IntersectionObserver' in window) || !navLinks.length) return;
   const observer = new IntersectionObserver(entries => {
@@ -136,6 +144,24 @@ function initSectionExperience() {
     });
   }, { rootMargin: '-22% 0px -62% 0px', threshold: [0, .15, .35, .6] });
   sections.forEach(section => observer.observe(section));
+}
+
+function initCardSpotlights() {
+  const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer) return;
+
+  const cards = document.querySelectorAll('.portfolio-card,.demo-card,.model-info-card,.category-card,.subcategory-card,.flow-step');
+  cards.forEach(card => {
+    card.addEventListener('pointermove', event => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--pointer-x', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--pointer-y', `${event.clientY - rect.top}px`);
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--pointer-x');
+      card.style.removeProperty('--pointer-y');
+    }, { passive: true });
+  });
 }
 
 function initReveal() {
@@ -174,7 +200,8 @@ function initSmoothScroll() {
       e.preventDefault();
       const headerOffset = 70;
       const y = target.getBoundingClientRect().top + window.pageYOffset - headerOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
     });
   });
 }
@@ -233,6 +260,7 @@ function boot() {
   // Melhorias de UI
   initReveal();
   initSectionExperience();
+  initCardSpotlights();
   initSmoothScroll();
   initImageFallbacks();
 
