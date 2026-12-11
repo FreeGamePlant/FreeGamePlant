@@ -113,19 +113,20 @@ export async function initTechGlobe(){
     }
 
     const render=()=>{
-      frame=requestAnimationFrame(render);
-      if(!isVisible)return;
+      if(!isVisible||document.hidden){frame=0;return;}
       if(!reducedMotion){
         globe.rotation.y+=.0018;
         globe.rotation.x=Math.sin(performance.now()*.00018)*.045;
       }
       renderer.render(scene,camera);
+      if(!reducedMotion) frame=requestAnimationFrame(render);
+      else frame=0;
     };
     render();
 
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}
-      else if(!document.hidden&&!frame)render();
+      else if(!document.hidden&&!frame&&isVisible)render();
     });
   }catch(error){
     console.warn('[FGP][Globe] WebGL indisponível; usando alternativa visual.',error);
