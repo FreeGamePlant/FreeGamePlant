@@ -61,6 +61,7 @@
         </button>
       </div>
     </div>
+    <div class="tech-scroll-progress" aria-hidden="true"><span id="techScrollProgress"></span></div>
   </header>
 
   <!-- ============================================================
@@ -211,7 +212,8 @@
           <p class="section-desc">Alguns projetos próprios demonstram as áreas em que a FGP experimenta, desenvolve e aprimora soluções. Projetos internos não representam, por si só, trabalhos contratados por clientes.</p>
         </div>
         <div class="portfolio-grid">
-          <article class="portfolio-card reveal">
+          <article class="portfolio-card portfolio-card-featured reveal">
+            <span class="portfolio-card-index">01 <i></i> PRESENÇA DIGITAL</span>
             <div class="portfolio-card-top"><span class="portfolio-icon"><i class="fas fa-globe"></i></span><span class="portfolio-status">Projeto próprio</span></div>
             <h3>Portal institucional FGP</h3>
             <p>Site institucional com navegação entre divisões, identidade visual personalizável, conteúdo dinâmico e páginas dedicadas ao ecossistema FGP.</p>
@@ -330,13 +332,22 @@
       <div class="container">
 
         <!-- Introdução (Nível 1) -->
-        <div class="section-header reveal" id="categoriesIntro">
-          <span class="section-eyebrow">Catálogo</span>
-          <h2 class="section-title">Explore os serviços da FGP</h2>
-          <p class="section-desc">
-            Conheça nossas categorias e subcategorias, consulte referências de investimento
-            e prazos estimados e solicite uma proposta personalizada para seu projeto.
-          </p>
+        <div class="catalog-intro-layout">
+          <div class="section-header reveal" id="categoriesIntro">
+            <span class="section-eyebrow">Catálogo de soluções</span>
+            <h2 class="section-title">Encontre a tecnologia certa para sua ideia.</h2>
+            <p class="section-desc">
+              Explore as categorias, compare possibilidades e consulte referências de investimento
+              e prazos. Se ainda não souber qual serviço escolher, podemos entender sua necessidade
+              durante a solicitação.
+            </p>
+          </div>
+          <aside class="catalog-guidance reveal" aria-label="Como explorar o catálogo">
+            <span class="catalog-guidance-label"><i class="fas fa-compass"></i> POR ONDE COMEÇAR?</span>
+            <div class="catalog-guidance-step"><b>01</b><span>Escolha uma área que se aproxime da sua necessidade.</span></div>
+            <div class="catalog-guidance-step"><b>02</b><span>Explore os serviços e veja os detalhes disponíveis.</span></div>
+            <a href="#simulador" class="catalog-guidance-link">Prefere começar pelo orçamento? <i class="fas fa-arrow-right"></i></a>
+          </aside>
         </div>
 
         <!-- Breadcrumb (preenchido por JS) -->
