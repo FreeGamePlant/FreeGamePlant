@@ -3128,3 +3128,34 @@ textarea:focus-visible {
   .faq-item summary { padding:16px 44px 16px 16px; }
   .faq-item p { padding:14px 16px 17px; }
 }
+
+
+/* ============================================================
+   ACESSIBILIDADE GLOBAL
+   ============================================================ */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 2000;
+  padding: 12px 16px;
+  border: 2px solid var(--bg);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #07111f;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
