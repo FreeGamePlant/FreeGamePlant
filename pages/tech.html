@@ -773,78 +773,7 @@
   <!-- JS externo do módulo Tech -->
   <script type="module" src="tech/index.js"></script>
 
-<script>
-(() => {
-  const menu = document.getElementById('sideMenu');
-  const overlay = document.getElementById('sideOverlay');
-  const openButton = document.getElementById('hamburgerBtn');
-  if (!menu || !overlay || !openButton) return;
 
-  const closeMenu = (restoreFocus = true) => {
-    menu.classList.remove('open');
-    menu.setAttribute('aria-hidden', 'true');
-    menu.setAttribute('inert', '');
-    openButton.setAttribute('aria-expanded', 'false');
-    overlay.classList.remove('open');
-    if (restoreFocus) openButton.focus();
-  };
-
-  const modal = document.getElementById('accessosModal');
-  const closeModalButton = document.getElementById('closeAccessosBtn');
-  let lastModalTrigger = null;
-  const openAccessosModal = trigger => {
-    if (!modal) return;
-    lastModalTrigger = trigger;
-    modal.classList.add('open');
-    modal.removeAttribute('inert');
-    modal.setAttribute('aria-hidden', 'false');
-    closeModalButton?.focus();
-  };
-  const closeAccessosModal = () => {
-    if (!modal?.classList.contains('open')) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    modal.setAttribute('inert', '');
-    lastModalTrigger?.focus();
-  };
-
-  document.getElementById('accessosSideBtn')?.addEventListener('click', event => {
-    event.preventDefault();
-    closeMenu(false);
-    openAccessosModal(event.currentTarget);
-  });
-  document.getElementById('accessosFooterBtn')?.addEventListener('click', event => {
-    event.preventDefault();
-    openAccessosModal(event.currentTarget);
-  });
-  closeModalButton?.addEventListener('click', closeAccessosModal);
-  modal?.addEventListener('click', event => {
-    if (event.target === modal) closeAccessosModal();
-  });
-
-  const openMenu = () => {
-    menu.classList.add('open');
-    menu.removeAttribute('inert');
-    menu.setAttribute('aria-hidden', 'false');
-    openButton.setAttribute('aria-expanded', 'true');
-    overlay.classList.add('open');
-    menu.querySelector('a')?.focus();
-  };
-
-  openButton.addEventListener('click', openMenu);
-  overlay.addEventListener('click', () => closeMenu());
-  menu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      if (link.id !== 'accessosSideBtn') closeMenu(false);
-    });
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    if (modal?.classList.contains('open')) closeAccessosModal();
-    else if (menu.classList.contains('open')) closeMenu();
-  });
-})();
-</script>
 
 </body>
 </html>
