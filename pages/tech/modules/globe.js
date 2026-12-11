@@ -2,9 +2,7 @@
    FGP TECHNOLOGIES — GLOBO 3D
    Globo wireframe com paralelos e meridianos.
    ============================================================ */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-export function initTechGlobe(){
+export async function initTechGlobe(){
   const canvas=document.getElementById('techGlobe');
   const wrap=canvas?.closest('.globe-canvas-wrap');
   if(!canvas||!wrap) return;
@@ -15,6 +13,8 @@ export function initTechGlobe(){
   const fallback=()=>wrap.classList.add('no-webgl');
 
   try{
+    // Carregamento sob demanda: falha da CDN não impede o restante do site.
+    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
     renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
     renderer.setSize(wrap.clientWidth||480,wrap.clientHeight||480,false);
