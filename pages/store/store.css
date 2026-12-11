@@ -1630,3 +1630,34 @@
   .store-note { padding-bottom:45px; }
   .products-view-inner { padding:26px 18px 50px; }
 }
+
+
+/* ============================================================
+   ACESSIBILIDADE GLOBAL
+   ============================================================ */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 2000;
+  padding: 12px 16px;
+  border: 2px solid var(--bg);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #07110b;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform .2s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
