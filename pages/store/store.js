@@ -431,16 +431,22 @@
 
       openBtn.addEventListener('click', () => {
         panel.classList.add('open');
+        panel.removeAttribute('inert');
         overlay.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
       });
 
-      function closePanel() {
+      function closePanel({ restoreFocus = true } = {}) {
         panel.classList.remove('open');
         if (!document.getElementById('sideMenu').classList.contains('open')) {
           overlay.classList.remove('open');
         }
         panel.setAttribute('aria-hidden', 'true');
+        panel.setAttribute('inert', '');
+        openBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) openBtn.focus();
       }
       closeBtn.addEventListener('click', closePanel);
 
@@ -504,6 +510,7 @@
           colorPanel.setAttribute('aria-hidden', 'true');
           colorPanel.setAttribute('inert', '');
           document.getElementById('colorBtn').setAttribute('aria-expanded', 'false');
+          document.getElementById('colorBtn').focus();
         }
       });
 
