@@ -47,8 +47,6 @@
         icon: "../assets/img/TLOA.jpg",
         cover: "../assets/img/TLOA.jpg",
         status: "available",
-        downloads: "~10",
-        stars: "Estrelas:⭐⭐⭐⭐⭐",
         platforms: ["android", "windows"],
         releaseDate: "15 de novembro de 2025",
         genre: "Educacional / Simulação / História / Aventura",
