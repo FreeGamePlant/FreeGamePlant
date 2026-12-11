@@ -30,7 +30,7 @@
         <span class="logo-store-tag">STORE</span>
       </a>
 
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="Navegação da Store">
         <a data-view="home" id="navHome" class="active">Início</a>
         <a data-view="games" id="navGames">Games</a>
         <a data-view="minelabs" id="navMinelabs">MineLabs</a>
@@ -133,7 +133,17 @@
             <i class="fas fa-store"></i> Entretenimento FGP
           </span>
           <h1>FGP STORE</h1>
-          <p>Jogos, apps, mods de Minecraft e produtos do ecossistema Free Game Plant. Escolha um setor para explorar.</p>
+          <p>Descubra jogos autorais, aplicativos e experiências criadas pela Free Game Plant. Explore os projetos, consulte detalhes e encontre os acessos oficiais.</p>
+          <div class="store-hero-actions">
+            <button class="btn-primary" type="button" data-view="games"><i class="fas fa-gamepad"></i> EXPLORAR JOGOS</button>
+            <button class="btn-secondary" type="button" data-view="minelabs"><i class="fas fa-cubes"></i> CONHECER MINELABS</button>
+          </div>
+        </div>
+
+        <div class="store-highlights" aria-label="Destaques da Store">
+          <div><strong>Games / Apps</strong><span>Jogos e aplicativos autorais</span></div>
+          <div><strong>MineLabs</strong><span>Mods e add-ons para Bedrock</span></div>
+          <div><strong>Projetos em criação</strong><span>Novidades identificadas por status</span></div>
         </div>
 
         <div class="sector-cards">
@@ -162,6 +172,11 @@
           </button>
         </div>
       </section>
+      <section class="store-note" aria-label="Informações da Store">
+        <div><i class="fas fa-shield-halved"></i><h2>Acesso com transparência</h2><p>Cada projeto informa seu estado atual. Quando há uma versão disponível, os acessos oficiais aparecem nos detalhes do produto.</p></div>
+        <div><i class="fas fa-code-branch"></i><h2>Criações independentes</h2><p>A Store reúne experiências próprias da FGP e apresenta também projetos que ainda estão em desenvolvimento.</p></div>
+        <div><i class="fas fa-comments"></i><h2>Fale com a FGP</h2><p>Se encontrar algum problema com um projeto ou download, use os canais oficiais de contato.</p></div>
+      </section>
     </div>
   </main>
 
@@ -176,13 +191,15 @@
         <div class="games-header">
           <span class="section-eyebrow">Catálogo</span>
           <h2 class="section-title">Games / Apps</h2>
-          <p class="section-desc">Explore os jogos e aplicativos autorais da Free Game Plant.</p>
+          <p class="section-desc">Explore os jogos e aplicativos autorais da Free Game Plant. Abra um projeto para ver plataformas, detalhes e links oficiais.</p>
+          <div class="catalog-summary" id="catalogSummary" aria-live="polite"></div>
         </div>
 
         <div class="search-wrapper">
           <div class="search-bar">
             <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Buscar por título, gênero ou palavras-chave..." />
+            <input type="search" id="searchInput" aria-label="Buscar jogos e aplicativos" placeholder="Buscar por título, gênero ou palavras-chave..." autocomplete="off" />
+            <button type="button" class="search-clear" id="clearSearch" aria-label="Limpar busca" hidden><i class="fas fa-xmark"></i></button>
           </div>
         </div>
 
@@ -194,6 +211,7 @@
           <button class="filter-btn" data-filter="soon"><i class="fas fa-hourglass-half"></i> Em breve</button>
         </div>
 
+        <p class="catalog-result-count" id="catalogResultCount" aria-live="polite"></p>
         <div class="games-showcase" id="gamesGrid"></div>
       </div>
     </div>
@@ -418,39 +436,49 @@
 
   <!-- ===== VIEW: PRODUCTS ===== -->
   <div id="products-view" class="store-view hidden">
-    <div class="products-view-inner">
+    <div class="container products-view-inner">
       <button class="back-btn light" data-view="home">
-        <i class="fas fa-arrow-left"></i> Voltar
+        <i class="fas fa-arrow-left"></i> Voltar para a Store
       </button>
-
-      <div class="product-img-wrapper">
-        <!-- Caminho configurável — troque se necessário -->
-        <img
-          src="../assets/img/t-singularity-triste.png"
-          alt="T Singularity triste"
-          class="product-img"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-        />
-        <div class="product-fallback">
-          <i class="fas fa-face-sad-tear"></i>
-        </div>
+      <div class="products-intro">
+        <span class="section-eyebrow">FGP Store</span>
+        <h2>Products</h2>
+        <p>Um espaço reservado para produtos digitais e físicos da Free Game Plant. A seção será ampliada conforme os itens estiverem prontos para apresentação e distribuição.</p>
       </div>
-
-      <h2>T Singularity: Falta Criação e Recursos... ಥ_ಥ</h2>
-      <p>(Página estagnada, poderá ter oferta de produtos futuramente)</p>
+      <div class="products-status-grid">
+        <article class="products-status-card">
+          <i class="fas fa-file-arrow-down"></i>
+          <h3>Produtos digitais</h3>
+          <p>Pacotes, conteúdos e outros materiais digitais poderão ser apresentados aqui quando estiverem disponíveis.</p>
+          <span class="status-label">Em preparação</span>
+        </article>
+        <article class="products-status-card">
+          <i class="fas fa-box"></i>
+          <h3>Produtos físicos</h3>
+          <p>Espaço planejado para itens físicos e materiais da marca, sujeito à disponibilidade.</p>
+          <span class="status-label">Planejado</span>
+        </article>
+        <article class="products-status-card">
+          <i class="fas fa-bag-shopping"></i>
+          <h3>Compras e distribuição</h3>
+          <p>Os meios de compra e entrega serão informados em cada produto quando houver uma operação definida.</p>
+          <span class="status-label">A definir</span>
+        </article>
+      </div>
+      <div class="products-notice"><i class="fas fa-circle-info"></i><span>Nenhum produto está sendo anunciado para venda nesta seção neste momento. Os cartões acima apresentam apenas o planejamento da área.</span></div>
     </div>
   </div>
 
   <!-- ============================================================
        MODAL ACESSOS
        ============================================================ -->
-  <div class="modal-overlay accessos-modal" id="accessosModal" role="dialog" aria-modal="true">
+  <div class="modal-overlay accessos-modal" id="accessosModal" role="dialog" aria-modal="true" aria-labelledby="accessosTitle">
     <div class="modal-box">
       <button class="icon-btn" id="closeAccessosBtn" style="position:absolute;top:14px;right:14px;" aria-label="Fechar">
         <i class="fas fa-xmark"></i>
       </button>
 
-      <h2><i class="fas fa-address-book" style="color:var(--primary);margin-right:8px;"></i> FGP Acessos</h2>
+      <h2 id="accessosTitle"><i class="fas fa-address-book" style="color:var(--primary);margin-right:8px;"></i> FGP Acessos</h2>
       <p>Canais oficiais da Free Game Plant.</p>
 
       <div class="access-list">
