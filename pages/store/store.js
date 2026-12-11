@@ -517,8 +517,8 @@
       // Link "Acessos" no menu
       document.getElementById('accessosSideBtn').addEventListener('click', (e) => {
         e.preventDefault();
-        closeSideMenu();
-        openAccessosModal();
+        closeSideMenu({ restoreFocus: false });
+        openAccessosModal(e.currentTarget);
       });
 
       // ESC
@@ -538,24 +538,38 @@
     /* ============================================================
        9. MODAL ACESSOS
        ============================================================ */
-    function openAccessosModal() {
+    let accessosLastTrigger = null;
+
+    function openAccessosModal(trigger = document.activeElement) {
       const modal = document.getElementById('accessosModal');
       modal.classList.add('open');
+      modal.removeAttribute('inert');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      accessosLastTrigger = trigger;
+      document.getElementById('closeAccessosBtn').focus();
     }
+
     function closeAccessosModal() {
       const modal = document.getElementById('accessosModal');
       if (modal.classList.contains('open')) {
         modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
         document.body.style.overflow = '';
+        accessosLastTrigger?.focus();
       }
     }
+
     function setupAccessosModal() {
       const modal = document.getElementById('accessosModal');
       document.getElementById('closeAccessosBtn').addEventListener('click', closeAccessosModal);
-      document.getElementById('accessosFooterBtn').addEventListener('click', openAccessosModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeAccessosModal();
+      document.getElementById('accessosFooterBtn').addEventListener('click', (event) => {
+        event.preventDefault();
+        openAccessosModal(event.currentTarget);
+      });
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeAccessosModal();
       });
     }
 
