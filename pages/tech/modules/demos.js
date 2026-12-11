@@ -1,96 +1,58 @@
-/* ============================================================
-   FGP TECHNOLOGIES — Galeria de demonstrações
-   Filtros acessíveis e prévias conceituais em diálogo nativo.
-   ============================================================ */
-
-export function initDemos() {
-  const grid = document.getElementById('demosGrid');
-  const count = document.getElementById('demosCount');
-  const filters = [...document.querySelectorAll('[data-demo-filter]')];
-  const dialog = document.getElementById('demoDialog');
-  if (!grid || !count || !dialog) return;
-
-  const cards = [...grid.querySelectorAll('.demo-card')];
-  const title = document.getElementById('demoDialogTitle');
-  const type = document.getElementById('demoDialogType');
-  const description = document.getElementById('demoDialogDescription');
-  const preview = document.getElementById('demoDialogPreview');
-  const features = document.getElementById('demoDialogFeatures');
-  const closeButtons = [
-    document.getElementById('demoDialogClose'),
-    document.getElementById('demoDialogCloseBottom')
-  ];
-  let lastTrigger = null;
-
-  function applyFilter(filter) {
-    let visible = 0;
-    cards.forEach(card => {
-      const show = filter === 'all' || card.dataset.demoCategory === filter;
-      card.hidden = !show;
-      if (show) visible++;
-    });
-    filters.forEach(button => {
-      const active = button.dataset.demoFilter === filter;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    count.textContent = `${visible} demonstraç${visible === 1 ? 'ão disponível' : 'ões disponíveis'}`;
-  }
-
-  filters.forEach(button => {
-    button.addEventListener('click', () => applyFilter(button.dataset.demoFilter));
-  });
-
-  function openDemo(card, trigger) {
-    lastTrigger = trigger;
-    title.textContent = card.dataset.demoTitle || 'Demonstração';
-    type.textContent = card.dataset.demoType || 'Demonstração ilustrativa';
-    description.textContent = card.dataset.demoDescription || '';
-    const sourcePreview = card.querySelector('.demo-preview');
-    preview.replaceChildren();
-    if (sourcePreview) {
-      const clone = sourcePreview.cloneNode(true);
-      clone.removeAttribute('aria-hidden');
-      preview.append(clone);
-    }
-    features.replaceChildren();
-    (card.dataset.demoFeatures || '').split('|').filter(Boolean).forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = item;
-      features.append(li);
-    });
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-  }
-
-  grid.addEventListener('click', event => {
-    const trigger = event.target.closest('.demo-open');
-    if (!trigger) return;
-    const card = trigger.closest('.demo-card');
-    if (card) openDemo(card, trigger);
-  });
-
-  function closeDemo() {
-    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-    if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
-  }
-
-  closeButtons.forEach(button => button?.addEventListener('click', closeDemo));
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog) closeDemo();
-  });
-
-  document.getElementById('demoDialogRequest')?.addEventListener('click', () => {
-    closeDemo();
-    const contact = document.getElementById('contato');
-    if (contact) {
-      const headerOffset = 76;
-      const top = contact.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-    document.getElementById('contactStartBtn')?.focus({ preventScroll: true });
-  });
-
-  applyFilter('all');
+/* FGP Technologies — demonstrações interativas isoladas em iframe */
+const DEMOS={
+"Site institucional":["corporate","NEXA","Ideias fortes merecem uma presença digital à altura.","Apresente sua organização e seus serviços.","Sobre|Soluções|Contato","Estratégia|Experiência|Parceria","contact"],
+"Landing page":["landing","PULSO","Uma página. Uma mensagem. Um próximo passo.","Destaque uma campanha, produto ou evento.","Benefícios|Planos|Perguntas","Clareza|Foco|Resultado","cta"],
+"Portfólio criativo":["creative","ESTÚDIO 27","Trabalhos que contam histórias.","Uma vitrine para projetos e ideias autorais.","Projetos|Sobre|Contato","Identidade visual|Experiência web|Ilustração","portfolio"],
+"Loja virtual":["store","ATELIÊ SHOP","Escolhas especiais para o seu dia.","Explore uma vitrine e experimente o carrinho demonstrativo.","Novidades|Coleções|Ajuda","Bolsa Aurora|Caderno Botânico|Caneca Horizonte","cart"],
+"Cardápio digital":["food","CASA OLIVA","Sabores para compartilhar.","Cardápio organizado por categorias e itens ilustrativos.","Pratos|Bebidas|Sobremesas","Risoto da casa|Massa artesanal|Suco natural","cart"],
+"Clínica e consultório":["clinic","+ VIDA","Acolhimento em cada etapa do cuidado.","Conheça especialidades e opções de contato.","Especialidades|Equipe|Contato","Clínica geral|Fisioterapia|Nutrição","choices"],
+"Imobiliária":["realestate","MORADA","Seu próximo capítulo começa em casa.","Explore imóveis fictícios e experimente a busca.","Comprar|Alugar|Sobre","Casa Horizonte|Apartamento Jardim|Casa do Lago","search"],
+"Agendamento online":["booking","AGENDA+","Escolha o serviço e encontre um horário.","Simule uma solicitação sem enviar dados.","Serviços|Horários|Informações","Consultoria|Atendimento completo|Retorno","booking"],
+"Painel administrativo":["dashboard","ORBITA","Visão geral da operação.","Painel conceitual com indicadores fictícios.","Visão geral|Relatórios|Clientes","Projetos ativos|Solicitações|Concluídos","dashboard"],
+"Gestão de projetos":["projects","WORKSPACE","Cada tarefa no seu lugar.","Marque tarefas concluídas e acompanhe o progresso.","Quadro|Equipe|Relatórios","Definir escopo|Construir interface|Revisar conteúdo","tasks"],
+"Aplicativo de serviços":["mobile","PRONTO","O que você precisa resolver hoje?","Uma experiência mobile para descobrir serviços.","Início|Favoritos|Perfil","Casa|Tecnologia|Criatividade","mobile"],
+"Plataforma educacional":["learning","APRENDA+","Aprender abre novos caminhos.","Organize cursos, aulas e progresso de aprendizagem.","Cursos|Minha área|Certificados","Introdução à tecnologia|Design digital|Programação web","courses"]
+};
+const PALETTES={
+corporate:["#f4f7fb","#1d2d40","#24618a","#75a7c7"],landing:["#f7eee5","#38291f","#9a4f36","#e0a77e"],creative:["#f4f0e9","#292724","#b85b43","#d6a28c"],store:["#f7f0e7","#3e332b","#986544","#d6b48e"],food:["#f5f0e7","#2e3c30","#4e704f","#c69a58"],clinic:["#edf6f4","#234440","#278d82","#78bdb4"],realestate:["#f1eee8","#303a32","#536f5c","#a9b89e"],booking:["#f3f0fa","#40385b","#6c5aa0","#b5a6dc"],dashboard:["#eef2f7","#24334a","#316d9a","#62a8b4"],projects:["#eef2f7","#24334a","#316d9a","#62a8b4"],mobile:["#e9f1f5","#26394b","#377da1","#8bc0c6"],learning:["#f1effb","#38345a","#655a9a","#a29ad0"]};
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function makePreview(d){
+ const mode=d[6],items=d[5].split("|"),sections=d[4].split("|"),colors=PALETTES[d[0]];
+ const nav=sections.map((s,i)=>'<button class="nav '+(!i?'active':'')+'" data-nav>'+esc(s)+'</button>').join("");
+ const cards=items.map((s,i)=>'<article class="card"><div class="art">'+["✦","◈","✳"][i]+'</div><b>'+esc(s)+'</b><p>'+(["Conheça detalhes e possibilidades.","Informações organizadas em uma interface clara.","Conteúdo ilustrativo e personalizável."][i])+'</p><button class="action" data-item="'+i+'">'+(mode==="cart"?"Adicionar":mode==="courses"?"Abrir aula":"Explorar")+'</button></article>').join("");
+ let body='<section class="cards">'+cards+'</section>';
+ if(mode==="contact")body+='<section class="panel"><h2>Vamos conversar?</h2><form id="demoForm"><input required placeholder="Seu nome"><input type="email" required placeholder="Seu e-mail"><button>Enviar mensagem</button></form></section>';
+ if(mode==="cta")body+='<section class="panel"><h2>Uma solução para cada momento.</h2><button data-message="Plano demonstrativo selecionado.">Conhecer plano</button></section>';
+ if(mode==="portfolio")body+='<section class="panel"><h2>Tem um projeto em mente?</h2><button data-message="Contato demonstrativo aberto.">Entrar em contato</button></section>';
+ if(mode==="cart")body='<section class="panel"><input id="search" placeholder="Buscar item..."> <b>Selecionados: <span id="count">0</span></b></section>'+body;
+ if(mode==="choices")body+='<section class="panel"><h2>Período de preferência</h2><button class="choice">Manhã</button><button class="choice">Tarde</button><button class="choice">Noite</button></section>';
+ if(mode==="search")body='<section class="panel"><input id="search" placeholder="Buscar imóvel..."></section>'+body;
+ if(mode==="booking")body='<section class="panel"><h2>Escolha um serviço</h2>'+cards+'<h2>Escolha uma data e horário</h2>'+["12 dez","13 dez","14 dez","09:00","10:30","14:00"].map(x=>'<button class="choice">'+x+'</button>').join("")+'<p><button id="confirm">Simular agendamento</button></p></section>';
+ if(mode==="dashboard")body='<div class="dash"><aside>'+nav+'</aside><section><div class="cards">'+cards+'</div><div class="panel"><h2 id="module">Visão geral</h2><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section></div>';
+ if(mode==="tasks")body='<section class="cards">'+items.map((x,i)=>'<article class="card"><label><input class="task" type="checkbox" '+(i===2?'checked':'')+'> '+esc(x)+'</label><p>'+["A fazer","Em andamento","Concluído"][i]+'</p></article>').join("")+'</section><p class="panel">Progresso: <b id="progress">33%</b></p>';
+ if(mode==="mobile")body='<section class="mobile">'+cards+'</section><nav class="mobile-nav">'+nav+'</nav>';
+ if(mode==="courses")body+='<section class="panel" id="lesson">Selecione um curso para visualizar as aulas.</section>';
+ const art=mode==="clinic"?"＋":mode==="food"?"✦":mode==="store"?"✧":mode==="dashboard"?"◈":mode==="tasks"?"▦":mode==="mobile"?"⌂":mode==="courses"?"✳":"✦";
+ let css='*{box-sizing:border-box}body{margin:0;background:'+colors[0]+';color:'+colors[1]+';font:14px/1.5 Inter,Arial,sans-serif}.site{max-width:1080px;margin:auto;padding:0 24px 35px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;border-bottom:1px solid #ccd5dd}.brand{font-weight:900;letter-spacing:.1em}.nav{padding:8px 10px;border:1px solid #d5dce3;border-radius:8px;background:white;color:'+colors[1]+';cursor:pointer}.nav.active,.action,button{background:'+colors[2]+';color:white}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center;padding:45px 0 30px}.hero small{color:'+colors[2]+';font-weight:900;letter-spacing:.14em}h1{font-size:clamp(30px,5vw,52px);line-height:1.05;margin:10px 0}.hero p,.card p{color:#69798a}.hero-art{display:grid;place-items:center;min-height:190px;border-radius:24px;background:linear-gradient(135deg,'+colors[2]+','+colors[3]+');color:white;font-size:70px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card,.panel{padding:16px;border:1px solid #dce3e9;border-radius:13px;background:white}.art{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:'+colors[0]+';color:'+colors[2]+';font-size:23px}.action,button{border:0;border-radius:8px;padding:9px 12px;cursor:pointer}.panel{margin-top:18px}.panel input{padding:10px;border:1px solid #ccd5dd;border-radius:8px;margin:3px}.dash{display:grid;grid-template-columns:150px 1fr;gap:14px}.dash aside{display:grid;align-content:start;gap:7px}.dash section{display:grid;gap:12px}.bars{height:90px;display:flex;align-items:end;gap:10px}.bars i{flex:1;height:55%;background:linear-gradient('+colors[3]+','+colors[2]+');border-radius:7px 7px 0 0}.bars i:nth-child(2){height:78%}.bars i:nth-child(3){height:43%}.bars i:nth-child(4){height:92%}.bars i:nth-child(5){height:65%}.bars i:nth-child(6){height:80%}.choice{margin:5px}.mobile{max-width:520px;margin:auto;display:grid;gap:10px}.mobile .cards{grid-template-columns:1fr}.mobile-nav{display:flex;justify-content:space-around;padding:15px}.status{min-height:24px;color:'+colors[2]+';font-weight:800}.layout-landing .hero{display:block;text-align:center;padding:60px 8% 35px}.layout-landing .hero-art{min-height:80px;margin-top:18px}.layout-creative .hero-art{border-radius:0 80px}.layout-food .hero-art{border-radius:100px 12px}.layout-clinic .hero-art{border-radius:50%;max-width:190px;justify-self:center}.layout-realestate .hero-art{background:linear-gradient(140deg,#9eaf98,#526d59)}.layout-booking .hero{grid-template-columns:1fr}.layout-booking .hero-art{min-height:80px}.layout-dashboard .hero-art{display:none}.layout-dashboard .hero{padding:25px 0}.layout-mobile .site{max-width:520px}.layout-mobile .hero{display:block;text-align:center;padding:25px 0}.layout-mobile .hero-art{display:none}.layout-mobile .cards{grid-template-columns:1fr}.layout-store .hero-art{border-radius:50% 18px}.layout-learning .hero-art{border-radius:20px 70px}.layout-projects .card{background:#f9fbfd}@media(max-width:650px){.site{padding:0 14px 25px}.top{align-items:flex-start;flex-direction:column;padding:12px 0}.hero{grid-template-columns:1fr;padding:28px 0}.cards{grid-template-columns:1fr}.dash{grid-template-columns:1fr}.dash aside{display:flex;flex-wrap:wrap}}';
+ let out='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body class="layout-'+d[0]+'"><main class="site"><header class="top"><b class="brand">'+esc(d[1])+'</b><nav>'+nav+'</nav></header><section class="hero"><div><small>'+esc(d[0].toUpperCase())+'</small><h1>'+esc(d[2])+'</h1><p>'+esc(d[3])+'</p><button id="heroAction">'+esc(d[0]==="landing"?"Quero conhecer":"Explorar")+'</button></div><div class="hero-art">'+art+'</div></section>'+body+'<p class="status" id="status" role="status" aria-live="polite"></p></main><script>';
+ out+='const status=document.getElementById("status");function say(t){status.textContent=t;}document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));b.classList.add("active");const m=document.getElementById("module");if(m)m.textContent=b.textContent;say("Seção "+b.textContent+" selecionada.");}));document.getElementById("heroAction").addEventListener("click",()=>say("Interação demonstrativa ativada."));';
+ out+='document.querySelectorAll("[data-item]").forEach(b=>b.addEventListener("click",()=>{const c=document.getElementById("count");if(c)c.textContent=Number(c.textContent)+1;say("Item selecionado na demonstração.");}));document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{b.parentElement.querySelectorAll(".choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");say("Opção selecionada: "+b.textContent);}));document.getElementById("confirm")?.addEventListener("click",()=>say("Simulação concluída. Nenhum agendamento real foi enviado."));';
+ out+='document.querySelectorAll(".task").forEach(b=>b.addEventListener("change",()=>{const a=[...document.querySelectorAll(".task")];document.getElementById("progress").textContent=Math.round(a.filter(x=>x.checked).length/a.length*100)+"%";say("Progresso atualizado.");}));document.getElementById("search")?.addEventListener("input",e=>document.querySelectorAll(".card").forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(e.target.value.toLowerCase())));document.querySelectorAll("[data-message]").forEach(b=>b.addEventListener("click",()=>say(b.dataset.message)));document.getElementById("demoForm")?.addEventListener("submit",e=>{e.preventDefault();say("Mensagem simulada. Nenhum dado foi enviado.");e.target.reset();});document.querySelectorAll(".action").forEach(b=>b.addEventListener("click",()=>{const l=document.getElementById("lesson");if(l)l.textContent="Aula selecionada: "+b.parentElement.querySelector("b").textContent;say("Conteúdo selecionado.");}));</script></body></html>';
+ return out;
+}
+export function initDemos(){
+ const grid=document.getElementById("demosGrid"),count=document.getElementById("demosCount"),dialog=document.getElementById("demoDialog"),frame=document.getElementById("demoPreviewFrame"),preview=document.getElementById("demoDialogPreview");
+ if(!grid||!count||!dialog||!frame||!preview)return;
+ const cards=[...grid.querySelectorAll(".demo-card")],filters=[...document.querySelectorAll("[data-demo-filter]")],devices=[...document.querySelectorAll("[data-demo-device]")];
+ const title=document.getElementById("demoDialogTitle"),type=document.getElementById("demoDialogType"),description=document.getElementById("demoDialogDescription"),features=document.getElementById("demoDialogFeatures");
+ const closeButtons=[document.getElementById("demoDialogClose"),document.getElementById("demoDialogCloseBottom")];let lastTrigger=null;
+ function filterBy(value){let n=0;cards.forEach(card=>{const show=value==="all"||card.dataset.demoCategory===value;card.hidden=!show;if(show)n++;});filters.forEach(b=>{const active=b.dataset.demoFilter===value;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});count.textContent=n+" demonstraç"+(n===1?"ão disponível":"ões disponíveis");}
+ filters.forEach(b=>b.addEventListener("click",()=>filterBy(b.dataset.demoFilter)));
+ function setDevice(device){preview.classList.remove("is-desktop","is-tablet","is-mobile");preview.classList.add("is-"+device);devices.forEach(b=>{const active=b.dataset.demoDevice===device;b.classList.toggle("is-active",active);b.setAttribute("aria-pressed",String(active));});}
+ function openDemo(card,trigger){lastTrigger=trigger;const name=card.dataset.demoTitle||"Demonstração",data=DEMOS[name];title.textContent=name;type.textContent=card.dataset.demoType||"Demonstração ilustrativa";description.textContent=card.dataset.demoDescription||"";features.replaceChildren();(card.dataset.demoFeatures||"").split("|").filter(Boolean).forEach(item=>{const li=document.createElement("li");li.textContent=item;features.append(li);});setDevice("desktop");frame.title="Demonstração interativa: "+name;frame.srcdoc=data?makePreview(data):"<p>Prévia indisponível.</p>";if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+ grid.addEventListener("click",e=>{const b=e.target.closest(".demo-open");if(b){const card=b.closest(".demo-card");if(card)openDemo(card,b);}});
+ function closeDemo(){if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open");frame.srcdoc="";if(lastTrigger&&document.contains(lastTrigger))lastTrigger.focus();}
+ closeButtons.forEach(b=>b?.addEventListener("click",closeDemo));dialog.addEventListener("click",e=>{if(e.target===dialog)closeDemo();});devices.forEach(b=>b.addEventListener("click",()=>setDevice(b.dataset.demoDevice)));
+ document.getElementById("demoDialogRequest")?.addEventListener("click",()=>{closeDemo();const contact=document.getElementById("contato");if(contact)window.scrollTo({top:contact.getBoundingClientRect().top+window.scrollY-76,behavior:"smooth"});document.getElementById("contactStartBtn")?.focus({preventScroll:true});});
+ filterBy("all");
 }
