@@ -48,6 +48,7 @@
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="#portfolio">Portfólio</a>
         <a href="#demonstracoes">Demonstrações</a>
+        <a href="#simulador">Simular orçamento</a>
         <a href="#como-funciona">Processo</a>
         <a href="#categorias">Serviços</a>
         <a href="#faq">FAQ</a>
@@ -88,6 +89,7 @@
 
       <a href="#portfolio"><i class="fas fa-briefcase"></i> Portfólio</a>
       <a href="#demonstracoes"><i class="fas fa-display"></i> Demonstrações</a>
+      <a href="#simulador"><i class="fas fa-calculator"></i> Simular orçamento</a>
       <a href="#como-funciona"><i class="fas fa-route"></i> Como funciona</a>
       <a href="#modelo-comercial"><i class="fas fa-receipt"></i> Modelo comercial</a>
       <a href="#prazos"><i class="fas fa-clock"></i> Sobre prazos</a>
@@ -346,6 +348,43 @@
           <!-- Preenchido via JS -->
         </div>
 
+      </div>
+    </section>
+
+
+    <!-- ===== SIMULADOR DE ORÇAMENTO ===== -->
+    <section class="section quote-section" id="simulador">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Orçamento inicial</span>
+          <h2 class="section-title">Simule seu projeto antes de solicitar.</h2>
+          <p class="section-desc">Escolha um serviço, indique o nível de complexidade e marque os recursos desejados. O simulador usa as referências já publicadas no catálogo e encaminha suas escolhas para a solicitação guiada.</p>
+        </div>
+        <div class="quote-layout">
+          <div class="quote-form-panel reveal">
+            <div class="quote-field"><label for="quoteCategory">1. Categoria</label><select id="quoteCategory"><option value="">Carregando categorias...</option></select></div>
+            <div class="quote-field"><label for="quoteService">2. Serviço</label><select id="quoteService" disabled><option value="">Selecione uma categoria primeiro</option></select></div>
+            <div class="quote-field">
+              <label for="quoteComplexity">3. Complexidade percebida</label>
+              <select id="quoteComplexity">
+                <option value="Simples">Simples — poucas funcionalidades</option>
+                <option value="Intermediária">Intermediária — vários recursos e fluxos</option>
+                <option value="Avançada">Avançada — regras ou integrações complexas</option>
+                <option value="Não sei avaliar">Não sei avaliar</option>
+              </select>
+              <small>Esta escolha orienta a análise; não aplica multiplicadores automáticos.</small>
+            </div>
+            <div class="quote-field"><span class="quote-label">4. Recursos desejados</span><div id="quoteFeatures" class="quote-features"><p class="quote-muted">Selecione um serviço para ver os itens de escopo.</p></div></div>
+            <div class="quote-field"><label for="quoteNotes">5. Observações adicionais <span>(opcional)</span></label><textarea id="quoteNotes" rows="3" maxlength="1000" placeholder="Conte brevemente o que você imagina para o projeto..."></textarea></div>
+          </div>
+          <aside class="quote-summary-panel reveal" aria-live="polite">
+            <div class="quote-summary-icon"><i class="fas fa-calculator"></i></div>
+            <h3>Prévia da estimativa</h3>
+            <div id="quoteResult" class="quote-result"><p class="quote-muted">Escolha uma categoria e um serviço para consultar a referência disponível.</p></div>
+            <button class="btn-primary quote-continue" id="quoteContinueBtn" type="button" disabled><i class="fas fa-file-signature"></i> Continuar na solicitação</button>
+            <p class="quote-disclaimer">Estimativa informativa, não vinculante. A proposta final depende da análise do escopo, dos requisitos técnicos, dos prazos e de eventuais custos externos.</p>
+          </aside>
+        </div>
       </div>
     </section>
 
