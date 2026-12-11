@@ -3254,3 +3254,40 @@ main:focus { outline: none; }
 .demo-interaction-hint i{margin-top:3px;color:var(--accent)}
 @media(max-width:640px){.demo-preview-toolbar{justify-content:flex-start;padding:0 17px 12px}.demo-preview-toolbar>span{flex-basis:100%}.demo-device{flex:1;justify-content:center;padding:8px 6px;font-size:.69rem}.demo-dialog-preview{min-height:330px;padding:0 12px}.demo-dialog-preview iframe{height:520px}.demo-dialog-preview.is-mobile iframe{height:620px}}
 @media(prefers-reduced-motion:reduce){.demo-dialog-preview iframe{transition:none}}
+
+
+/* ============================================================
+   SIMULADOR HÍBRIDO DE ORÇAMENTO
+   ============================================================ */
+.quote-section{background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 5%,transparent),transparent 75%)}
+.quote-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:24px;align-items:start;max-width:1100px;margin:0 auto}
+.quote-form-panel,.quote-summary-panel{padding:26px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface)}
+.quote-form-panel{display:grid;gap:20px}
+.quote-field{display:grid;gap:9px;min-width:0}
+.quote-field>label,.quote-label{font-size:.88rem;font-weight:800;color:var(--text)}
+.quote-field label span,.quote-field small{color:var(--text-dim);font-size:.76rem;font-weight:500}
+.quote-field select,.quote-field textarea{width:100%;min-height:46px;padding:12px 13px;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--bg);font:inherit;font-size:.88rem}
+.quote-field textarea{min-height:92px;resize:vertical}
+.quote-field select:focus-visible,.quote-field textarea:focus-visible,.quote-feature input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.quote-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.quote-feature{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--border);border-radius:10px;color:var(--text-muted);font-size:.8rem;line-height:1.45;cursor:pointer}
+.quote-feature input{margin-top:2px;accent-color:var(--primary)}
+.quote-muted{margin:0;color:var(--text-dim);font-size:.84rem;line-height:1.6}
+.quote-summary-panel{position:sticky;top:90px}
+.quote-summary-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:15px;border-radius:14px;color:var(--primary);background:var(--primary-soft);font-size:1.2rem}
+.quote-summary-panel h3{margin:0 0 18px;font-size:1.15rem}
+.quote-result{display:grid;gap:14px;min-height:150px}
+.quote-result-heading{display:grid;gap:6px;padding:17px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.quote-result-heading span{color:var(--text-dim);font-size:.74rem;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.quote-result-heading strong{color:var(--primary);font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.2}
+.quote-result-heading small{color:var(--text-muted);font-size:.76rem;line-height:1.5}
+.quote-result-meta{display:grid;gap:8px}
+.quote-result-meta span{display:grid;gap:3px;color:var(--text-muted);font-size:.82rem}
+.quote-result-meta b{color:var(--text-dim);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.quote-result-note{display:flex;align-items:flex-start;gap:9px;margin:0;color:var(--text-muted);font-size:.76rem;line-height:1.55}
+.quote-result-note i{margin-top:3px;color:var(--accent)}
+.quote-continue{width:100%;margin-top:20px;min-height:48px}
+.quote-continue:disabled{opacity:.48;cursor:not-allowed}
+.quote-disclaimer{margin:13px 0 0;color:var(--text-dim);font-size:.72rem;line-height:1.6}
+@media(max-width:800px){.quote-layout{grid-template-columns:1fr}.quote-summary-panel{position:static}}
+@media(max-width:560px){.quote-form-panel,.quote-summary-panel{padding:19px}.quote-features{grid-template-columns:1fr}}
