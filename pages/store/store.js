@@ -11,8 +11,6 @@
         icon: "../assets/img/SIU2D.jpg",
         cover: "../assets/img/SIU2D.jpg",
         status: "available",
-        downloads: "~100",
-        stars: "Estrelas:⭐⭐⭐⭐⭐",
         platforms: ["android", "windows"],
         releaseDate: "25 de junho de 2025",
         genre: "Sandbox / Educacional / Simulação",
@@ -36,7 +34,6 @@
         icon: "../assets/img/ChessRPG.png",
         cover: "../assets/img/ChessRPG.png",
         status: "soon",
-        stars: "Estrelas: Em Breve...",
         platforms: ["android", "windows"],
         genre: "RPG / Estratégia",
         dev: "Elai Leonel Figueroa - Free Game Plant",
@@ -78,7 +75,6 @@
         icon: "../assets/img/Ovynay the time traveler 1.png",
         cover: "../assets/img/Ovynay the time traveler 1.png",
         status: "soon",
-        stars: "Estrelas: Em Breve...",
         platforms: ["windows"],
         genre: "Em Breve..",
         dev: "Elai Leonel Figueroa - Free Game Plant",
@@ -295,7 +291,7 @@
                   <strong>${dl.name}</strong>
                   ${dl.size ? `<small>${dl.size}</small>` : ""}
                 </div>
-                <a href="${dl.url}" ${target} class="btn-download-link">Baixar →</a>
+                <a href="${dl.url}" ${target} class="btn-download-link">${isMailto ? "Solicitar acesso →" : "Acessar / baixar →"}</a>
               </div>
             `;
           }).join("")}
@@ -303,20 +299,23 @@
       ` : `
         <div class="modal-soon">
           <i class="fas fa-hourglass-half"></i>
-          <p>Este jogo estará disponível em breve. Fique ligado!</p>
+          <p>Este projeto ainda está em desenvolvimento. A disponibilidade será anunciada quando houver uma versão pronta.</p>
         </div>
       `;
 
       const modal = document.createElement("div");
       modal.className = "modal-overlay open";
       modal.id = "gameModal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "gameModalTitle");
       modal.innerHTML = `
         <div class="modal-container">
           <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
           <div class="modal-header">
             <img src="${game.icon}" alt="${game.title}" class="modal-icon" onerror="this.style.opacity='0'" />
             <div>
-              <h2 class="modal-title">${game.title}</h2>
+              <h2 class="modal-title" id="gameModalTitle">${game.title}</h2>
               <p class="modal-dev"><i class="fas fa-code-branch"></i> ${game.dev}</p>
             </div>
           </div>
