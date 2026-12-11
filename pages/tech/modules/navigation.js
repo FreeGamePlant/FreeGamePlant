@@ -64,6 +64,7 @@ export function openSideMenu() {
 
   menu.classList.add('open');
   overlay?.classList.add('open');
+  trigger?.setAttribute('aria-expanded', 'true');
   document.body.classList.add('menu-open');
 
   // Fallback: força remoção de inert ANTES de chamar showSafely.
@@ -96,6 +97,7 @@ export function closeSideMenu() {
 
   menu.classList.remove('open');
   overlay?.classList.remove('open');
+  $id('hamburgerBtn')?.setAttribute('aria-expanded', 'false');
 
   // hideSafely move o foco, aplica inert e depois aria-hidden
   hideSafely(menu, { focusFallback });

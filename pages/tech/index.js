@@ -10,6 +10,7 @@ import { initCatalog } from './modules/catalog.js';
 import { initAssistant, openJourney, closeJourney } from './modules/assistant.js';
 import { initModals } from './modules/modals.js';
 import { CATEGORIES_DB } from './modules/state.js';
+import { initDemos } from './modules/demos.js';
 
 /* ============================================================
    1. Helpers locais
@@ -35,6 +36,7 @@ function bindJourneyTriggers() {
   const resetStart = () => openJourney({ reset: false });
 
   $('heroStartBtn')?.addEventListener('click', resetStart);
+  $('contactStartBtn')?.addEventListener('click', resetStart);
   $('sideMenuStartBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     // Fecha o menu lateral se estiver aberto
@@ -177,6 +179,7 @@ function boot() {
   safeCall('Modals', initModals);
   safeCall('Catalog', initCatalog);
   safeCall('Assistant', initAssistant);
+  safeCall('Demos', initDemos);
 
   // Eventos que dependem de múltiplos módulos
   bindJourneyTriggers();

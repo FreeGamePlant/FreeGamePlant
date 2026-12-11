@@ -7,11 +7,10 @@
         id: "siu2d",
         title: "SIU2D",
         description: "Simulador do Universo em Cartoon 2D. Explore planetas, estrelas e galáxias num sandbox espacial educativo. Mais de 10 idiomas!",
+        keywords: "espaço universo planetas estrelas galáxias astronomia ciência sandbox",
         icon: "../assets/img/SIU2D.jpg",
         cover: "../assets/img/SIU2D.jpg",
         status: "available",
-        downloads: "~100",
-        stars: "Estrelas:⭐⭐⭐⭐⭐",
         platforms: ["android", "windows"],
         releaseDate: "25 de junho de 2025",
         genre: "Sandbox / Educacional / Simulação",
@@ -31,10 +30,10 @@
         id: "chess",
         title: "Chess RPG",
         description: "RPG de xadrez! Evolua suas peças, desbloqueie skins e domine o tabuleiro em batalhas épicas. Cada peça é um herói.",
+        keywords: "xadrez chess estratégia RPG peças tabuleiro",
         icon: "../assets/img/ChessRPG.png",
         cover: "../assets/img/ChessRPG.png",
         status: "soon",
-        stars: "Estrelas: Em Breve...",
         platforms: ["android", "windows"],
         genre: "RPG / Estratégia",
         dev: "Elai Leonel Figueroa - Free Game Plant",
@@ -44,11 +43,10 @@
         id: "atoms",
         title: "The Life of Atoms",
         description: "Simulador de átomos cartoon 2D. Entenda a matéria de forma divertida.",
+        keywords: "átomos química ciência matéria educação",
         icon: "../assets/img/TLOA.jpg",
         cover: "../assets/img/TLOA.jpg",
         status: "available",
-        downloads: "~10",
-        stars: "Estrelas:⭐⭐⭐⭐⭐",
         platforms: ["android", "windows"],
         releaseDate: "15 de novembro de 2025",
         genre: "Educacional / Simulação / História / Aventura",
@@ -71,10 +69,10 @@
         id: "ovynay",
         title: "Ovynay: The Red Dust",
         description: "Em breve..",
+        keywords: "ovynay aventura ficção científica",
         icon: "../assets/img/Ovynay the time traveler 1.png",
         cover: "../assets/img/Ovynay the time traveler 1.png",
         status: "soon",
-        stars: "Estrelas: Em Breve...",
         platforms: ["windows"],
         genre: "Em Breve..",
         dev: "Elai Leonel Figueroa - Free Game Plant",
@@ -160,21 +158,26 @@
        3. VIEW SWITCHER
        ============================================================ */
     function showView(name) {
-      // Oculta todas
-      document.querySelectorAll('.store-view').forEach(v => v.classList.add('hidden'));
-      // Mostra a alvo
       const target = document.getElementById(name + '-view');
-      if (target) {
-        target.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      // Atualiza nav ativo
-      document.querySelectorAll('.main-nav a').forEach(a => {
-        if (a.dataset.view === name) a.classList.add('active');
-        else a.classList.remove('active');
+      if (!target) return;
+
+      document.querySelectorAll('.store-view').forEach(view => {
+        view.classList.add('hidden');
       });
-      // Fecha menus
-      closeSideMenu();
+      target.classList.remove('hidden');
+
+      document.querySelectorAll('[data-view]').forEach(control => {
+        if (control.closest('.main-nav')) {
+          const active = control.dataset.view === name;
+          control.classList.toggle('active', active);
+          if (active) control.setAttribute('aria-current', 'page');
+          else control.removeAttribute('aria-current');
+        }
+      });
+
+      closeSideMenu({ restoreFocus: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      target.focus({ preventScroll: true });
     }
 
     // Delegação global — qualquer [data-view] troca de view
@@ -206,10 +209,20 @@
 
         const matchesSearch =
           game.title.toLowerCase().includes(searchTerm) ||
-          game.description.toLowerCase().includes(searchTerm);
+          game.description.toLowerCase().includes(searchTerm) ||
+          (game.genre || "").toLowerCase().includes(searchTerm) ||
+          (game.keywords || "").toLowerCase().includes(searchTerm) ||
+          (game.platforms || []).some(platform => platform.includes(searchTerm));
 
         return matchesFilter && matchesSearch;
       });
+
+      const summary = document.getElementById("catalogSummary");
+      const resultCount = document.getElementById("catalogResultCount");
+      if (summary) summary.textContent = `${GAMES_DB.length} projetos cadastrados · ${GAMES_DB.filter(game => game.status === "available").length} com acesso disponível · ${GAMES_DB.filter(game => game.status === "soon").length} em desenvolvimento`;
+      if (resultCount) resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "resultado" : "resultados"}`;
+      const clearSearch = document.getElementById("clearSearch");
+      if (clearSearch) clearSearch.hidden = !searchTerm;
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -237,14 +250,13 @@
               <span><i class="fas fa-calendar"></i> ${game.releaseDate || "Em breve"}</span>
             </div>
             <div class="game-stats">
-              <span><i class="fas fa-download"></i> ${game.downloads || "0"} DLs</span>
-              <span><i class="fas fa-star"></i> ${game.stars || ""}</span>
+              <span><i class="fas fa-laptop"></i> ${game.platforms.map(p => p === "android" ? "Android" : "Windows").join(" · ")}</span>
+              <span><i class="fas fa-tag"></i> ${game.status === "available" ? "Acesso disponível" : "Em desenvolvimento"}</span>
             </div>
             <button class="btn-primary open-modal" data-id="${game.id}">
               <i class="fas ${game.status === "available" ? "fa-download" : "fa-eye"}"></i>
               ${game.status === "available" ? "ACESSAR JOGO" : "SAIBA MAIS"}
             </button>
-            <div class="ad-tag"><i class="fas fa-ad"></i> Anúncios + compras internas</div>
           </div>
         </div>
       `).join("");
@@ -282,7 +294,7 @@
                   <strong>${dl.name}</strong>
                   ${dl.size ? `<small>${dl.size}</small>` : ""}
                 </div>
-                <a href="${dl.url}" ${target} class="btn-download-link">Baixar →</a>
+                <a href="${dl.url}" ${target} class="btn-download-link">${isMailto ? "Solicitar acesso →" : "Acessar / baixar →"}</a>
               </div>
             `;
           }).join("")}
@@ -290,22 +302,24 @@
       ` : `
         <div class="modal-soon">
           <i class="fas fa-hourglass-half"></i>
-          <p>Este jogo estará disponível em breve. Fique ligado!</p>
+          <p>Este projeto ainda está em desenvolvimento. A disponibilidade será anunciada quando houver uma versão pronta.</p>
         </div>
       `;
 
       const modal = document.createElement("div");
       modal.className = "modal-overlay open";
       modal.id = "gameModal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "gameModalTitle");
       modal.innerHTML = `
         <div class="modal-container">
           <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
           <div class="modal-header">
             <img src="${game.icon}" alt="${game.title}" class="modal-icon" onerror="this.style.opacity='0'" />
             <div>
-              <h2 class="modal-title">${game.title}</h2>
+              <h2 class="modal-title" id="gameModalTitle">${game.title}</h2>
               <p class="modal-dev"><i class="fas fa-code-branch"></i> ${game.dev}</p>
-              <div class="ad-tag"><i class="fas fa-ad"></i> Anúncios + compras internas</div>
             </div>
           </div>
           <div class="modal-body">
@@ -327,16 +341,22 @@
       document.body.style.overflow = "hidden";
 
       const closeBtn = modal.querySelector("#closeModalBtn");
-      closeBtn.addEventListener("click", () => {
+      const previousFocus = document.activeElement;
+      closeBtn.focus();
+      function closeGameModal() {
         modal.remove();
         document.body.style.overflow = "";
-      });
+        if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+        document.removeEventListener("keydown", onModalKeydown);
+      }
+      function onModalKeydown(event) {
+        if (event.key === "Escape") closeGameModal();
+      }
+      closeBtn.addEventListener("click", closeGameModal);
       modal.addEventListener("click", (e) => {
-        if (e.target === modal) {
-          modal.remove();
-          document.body.style.overflow = "";
-        }
+        if (e.target === modal) closeGameModal();
       });
+      document.addEventListener("keydown", onModalKeydown);
     }
 
     /* ============================================================
@@ -346,18 +366,28 @@
       const filterBtns = document.querySelectorAll(".filter-btn");
       filterBtns.forEach(btn => {
         btn.addEventListener("click", () => {
-          filterBtns.forEach(b => b.classList.remove("active"));
+          filterBtns.forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
           btn.classList.add("active");
+          btn.setAttribute("aria-pressed", "true");
           activeFilter = btn.dataset.filter;
           renderGames();
         });
       });
 
       const searchInput = document.getElementById("searchInput");
+      const clearSearch = document.getElementById("clearSearch");
       if (searchInput) {
         searchInput.addEventListener("input", (e) => {
-          searchTerm = e.target.value.toLowerCase();
+          searchTerm = e.target.value.trim().toLowerCase();
           renderGames();
+        });
+      }
+      if (clearSearch && searchInput) {
+        clearSearch.addEventListener("click", () => {
+          searchInput.value = "";
+          searchTerm = "";
+          renderGames();
+          searchInput.focus();
         });
       }
     }
@@ -401,16 +431,22 @@
 
       openBtn.addEventListener('click', () => {
         panel.classList.add('open');
+        panel.removeAttribute('inert');
         overlay.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        closeBtn.focus();
       });
 
-      function closePanel() {
+      function closePanel({ restoreFocus = true } = {}) {
         panel.classList.remove('open');
         if (!document.getElementById('sideMenu').classList.contains('open')) {
           overlay.classList.remove('open');
         }
         panel.setAttribute('aria-hidden', 'true');
+        panel.setAttribute('inert', '');
+        openBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) openBtn.focus();
       }
       closeBtn.addEventListener('click', closePanel);
 
@@ -437,15 +473,19 @@
     /* ============================================================
        8. SIDE MENU
        ============================================================ */
-    function closeSideMenu() {
+    function closeSideMenu({ restoreFocus = true } = {}) {
       const menu = document.getElementById('sideMenu');
       const overlay = document.getElementById('sideOverlay');
       const colorPanel = document.getElementById('colorPanel');
+      const openBtn = document.getElementById('hamburgerBtn');
       menu.classList.remove('open');
       menu.setAttribute('aria-hidden', 'true');
+      menu.setAttribute('inert', '');
+      openBtn.setAttribute('aria-expanded', 'false');
       if (!colorPanel.classList.contains('open')) {
         overlay.classList.remove('open');
       }
+      if (restoreFocus) openBtn.focus();
     }
 
     function setupSideMenu() {
@@ -455,8 +495,11 @@
 
       openBtn.addEventListener('click', () => {
         menu.classList.add('open');
+        menu.removeAttribute('inert');
         overlay.classList.add('open');
         menu.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        menu.querySelector('a')?.focus();
       });
 
       overlay.addEventListener('click', () => {
@@ -465,14 +508,17 @@
         if (colorPanel.classList.contains('open')) {
           colorPanel.classList.remove('open');
           colorPanel.setAttribute('aria-hidden', 'true');
+          colorPanel.setAttribute('inert', '');
+          document.getElementById('colorBtn').setAttribute('aria-expanded', 'false');
+          document.getElementById('colorBtn').focus();
         }
       });
 
       // Link "Acessos" no menu
       document.getElementById('accessosSideBtn').addEventListener('click', (e) => {
         e.preventDefault();
-        closeSideMenu();
-        openAccessosModal();
+        closeSideMenu({ restoreFocus: false });
+        openAccessosModal(e.currentTarget);
       });
 
       // ESC
@@ -492,24 +538,38 @@
     /* ============================================================
        9. MODAL ACESSOS
        ============================================================ */
-    function openAccessosModal() {
+    let accessosLastTrigger = null;
+
+    function openAccessosModal(trigger = document.activeElement) {
       const modal = document.getElementById('accessosModal');
       modal.classList.add('open');
+      modal.removeAttribute('inert');
+      modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
+      accessosLastTrigger = trigger;
+      document.getElementById('closeAccessosBtn').focus();
     }
+
     function closeAccessosModal() {
       const modal = document.getElementById('accessosModal');
       if (modal.classList.contains('open')) {
         modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
         document.body.style.overflow = '';
+        accessosLastTrigger?.focus();
       }
     }
+
     function setupAccessosModal() {
       const modal = document.getElementById('accessosModal');
       document.getElementById('closeAccessosBtn').addEventListener('click', closeAccessosModal);
-      document.getElementById('accessosFooterBtn').addEventListener('click', openAccessosModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeAccessosModal();
+      document.getElementById('accessosFooterBtn').addEventListener('click', (event) => {
+        event.preventDefault();
+        openAccessosModal(event.currentTarget);
+      });
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeAccessosModal();
       });
     }
 
@@ -574,6 +634,7 @@
       setupSideMenu();
       setupAccessosModal();
       setupFilters();
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.setAttribute("aria-pressed", btn.classList.contains("active") ? "true" : "false"));
       renderGames();
       setupModContent();
       setupHeaderScroll();
