@@ -47,6 +47,7 @@
 
       <nav class="main-nav" aria-label="Navegação principal">
         <a href="#portfolio">Portfólio</a>
+        <a href="#demonstracoes">Demonstrações</a>
         <a href="#como-funciona">Processo</a>
         <a href="#categorias">Serviços</a>
         <a href="#faq">FAQ</a>
@@ -86,6 +87,7 @@
       <span class="menu-label">Navegação</span>
 
       <a href="#portfolio"><i class="fas fa-briefcase"></i> Portfólio</a>
+      <a href="#demonstracoes"><i class="fas fa-display"></i> Demonstrações</a>
       <a href="#como-funciona"><i class="fas fa-route"></i> Como funciona</a>
       <a href="#modelo-comercial"><i class="fas fa-receipt"></i> Modelo comercial</a>
       <a href="#prazos"><i class="fas fa-clock"></i> Sobre prazos</a>
@@ -219,6 +221,94 @@
           </article>
         </div>
         <p class="portfolio-disclaimer">O portfólio será ampliado conforme novos projetos forem concluídos e puderem ser apresentados publicamente.</p>
+      </div>
+    </section>
+
+
+    <!-- ===== GALERIA DE DEMONSTRAÇÕES ===== -->
+    <section class="section demos-section" id="demonstracoes">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow">Demonstrações</span>
+          <h2 class="section-title">Veja o que podemos construir.</h2>
+          <p class="section-desc">Explore conceitos visuais de diferentes tipos de sites, sistemas e aplicativos. São demonstrações ilustrativas criadas para apresentar possibilidades — não representam clientes, projetos entregues ou resultados comerciais reais.</p>
+        </div>
+
+        <div class="demos-toolbar" aria-label="Filtros de demonstrações">
+          <div class="demos-filters" role="group" aria-label="Filtrar demonstrações">
+            <button class="demo-filter is-active" type="button" data-demo-filter="all" aria-pressed="true">Todas <span>12</span></button>
+            <button class="demo-filter" type="button" data-demo-filter="sites" aria-pressed="false">Sites <span>3</span></button>
+            <button class="demo-filter" type="button" data-demo-filter="comercio" aria-pressed="false">Comércio <span>2</span></button>
+            <button class="demo-filter" type="button" data-demo-filter="servicos" aria-pressed="false">Serviços <span>3</span></button>
+            <button class="demo-filter" type="button" data-demo-filter="sistemas" aria-pressed="false">Sistemas <span>2</span></button>
+            <button class="demo-filter" type="button" data-demo-filter="apps" aria-pressed="false">Aplicativos <span>2</span></button>
+          </div>
+          <p class="demos-count" id="demosCount" aria-live="polite">12 demonstrações disponíveis</p>
+        </div>
+
+        <div class="demos-grid" id="demosGrid">
+          <article class="demo-card reveal" data-demo-category="sites" data-demo-title="Site institucional" data-demo-type="Site para empresas e organizações" data-demo-description="Uma presença digital para apresentar uma organização, explicar seus serviços, destacar diferenciais e facilitar o contato." data-demo-features="Página inicial e apresentação|Seções de serviços e diferenciais|Equipe, perguntas frequentes e contato">
+            <div class="demo-preview preview-corporate" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>empresa.com.br</span></div><div class="preview-nav"><b>MARCA.</b><span>Início　 Sobre　 Serviços　 Contato</span></div><div class="preview-hero"><small>TECNOLOGIA &amp; CONFIANÇA</small><strong>Soluções para<br>o seu negócio.</strong><em>Conheça nossa empresa</em><div class="preview-visual"></div></div><div class="preview-lines"><i></i><i></i><i></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Sites</span><h3>Site institucional</h3><p>Apresente sua empresa, seus serviços e seus diferenciais.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="sites" data-demo-title="Landing page" data-demo-type="Página de campanha e conversão" data-demo-description="Uma página objetiva para divulgar um produto, serviço, evento ou campanha, com uma mensagem central e uma ação principal." data-demo-features="Apresentação de uma oferta|Benefícios e diferenciais|Formulário ou chamada para ação">
+            <div class="demo-preview preview-landing" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>solucao.com</span></div><div class="landing-content"><small>UMA NOVA EXPERIÊNCIA</small><strong>Seu próximo passo<br>começa aqui.</strong><p>Uma mensagem clara para uma ideia que merece destaque.</p><b>QUERO SABER MAIS　→</b><div class="landing-orb"></div></div></div>
+            <div class="demo-card-body"><span class="demo-category">Sites</span><h3>Landing page</h3><p>Uma página focada em apresentar uma oferta ou campanha.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="sites" data-demo-title="Portfólio criativo" data-demo-type="Site de apresentação profissional" data-demo-description="Uma vitrine digital para profissionais e criadores apresentarem trabalhos, habilidades, projetos e formas de contato." data-demo-features="Galeria de trabalhos|Categorias e detalhes dos projetos|Perfil profissional e contato">
+            <div class="demo-preview preview-creative" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>portfolio.dev</span></div><div class="creative-head"><b>SEU NOME<span>✳</span></b><small>DESIGN　 PROJETOS　 CONTATO</small></div><div class="creative-title">Ideias que<br><i>ganham forma.</i></div><div class="creative-tiles"><i></i><i></i><i></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Sites</span><h3>Portfólio criativo</h3><p>Mostre trabalhos, projetos e competências em uma vitrine própria.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="comercio" data-demo-title="Loja virtual" data-demo-type="Comércio eletrônico" data-demo-description="Uma loja online para organizar produtos, apresentar informações, permitir a navegação por categorias e encaminhar pedidos." data-demo-features="Vitrine de produtos e categorias|Busca e filtros|Carrinho e fluxo de pedido demonstrativo">
+            <div class="demo-preview preview-store" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>loja.exemplo</span></div><div class="store-head"><b>ATELIÊ<span>SHOP</span></b><small>PRODUTOS　 COLEÇÕES　 ♡　 SACOLA</small></div><div class="store-banner">FEITO PARA<br><b>ENCANTAR.</b></div><div class="store-products"><i><b></b><small>Produto 01</small></i><i><b></b><small>Produto 02</small></i><i><b></b><small>Produto 03</small></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Comércio</span><h3>Loja virtual</h3><p>Catálogo digital com produtos, categorias e fluxo de compra.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="comercio" data-demo-title="Cardápio digital" data-demo-type="Site para restaurante e cafeteria" data-demo-description="Um cardápio organizado para apresentar pratos, bebidas, preços, informações do estabelecimento e formas de pedido." data-demo-features="Categorias de pratos e bebidas|Itens com descrição e preço|Contato e instruções para pedidos">
+            <div class="demo-preview preview-food" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>cantina.com</span></div><div class="food-cover"><small>COZINHA ARTESANAL</small><strong>Sabores que<br>reúnem.</strong><em>VER CARDÁPIO</em></div><div class="food-menu"><b>MAIS PEDIDOS</b><i>Prato da casa <span>R$ 32</span></i><i>Massa especial <span>R$ 28</span></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Comércio</span><h3>Cardápio digital</h3><p>Apresente produtos, pratos e opções de pedido.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="servicos" data-demo-title="Clínica e consultório" data-demo-type="Site de serviços profissionais de saúde" data-demo-description="Uma página informativa para apresentar especialidades, profissionais, estrutura, orientações e canais de agendamento." data-demo-features="Especialidades e profissionais|Informações e perguntas frequentes|Solicitação de agendamento">
+            <div class="demo-preview preview-clinic" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>clinica.exemplo</span></div><div class="clinic-head"><b>+ VIDA</b><small>ESPECIALIDADES　 EQUIPE　 CONTATO</small></div><div class="clinic-main"><div><small>CUIDADO E ATENÇÃO</small><strong>Sua saúde<br>em boas mãos.</strong><em>Conheça a clínica</em></div><div class="clinic-cross">+</div></div><div class="clinic-strip">Atendimento　 •　 Especialidades　 •　 Equipe</div></div>
+            <div class="demo-card-body"><span class="demo-category">Serviços</span><h3>Clínica e consultório</h3><p>Apresente especialidades, profissionais e agendamentos.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="servicos" data-demo-title="Imobiliária" data-demo-type="Site de imóveis e atendimento" data-demo-description="Uma vitrine para divulgar imóveis, organizar características, destacar oportunidades e facilitar o contato com a equipe." data-demo-features="Listagem de imóveis|Filtros por tipo e localização|Detalhes e formulário de interesse">
+            <div class="demo-preview preview-realestate" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>morada.imoveis</span></div><div class="realestate-top"><b>MORADA.</b><small>COMPRAR　 ALUGAR　 SOBRE</small></div><div class="realestate-photo"><small>ENCONTRE SEU LUGAR</small><strong>Um novo capítulo<br>começa em casa.</strong></div><div class="realestate-search">⌕　 Onde deseja morar?　　⌄</div></div>
+            <div class="demo-card-body"><span class="demo-category">Serviços</span><h3>Imobiliária</h3><p>Divulgue imóveis e facilite a busca por oportunidades.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="servicos" data-demo-title="Agendamento online" data-demo-type="Site de reservas e horários" data-demo-description="Uma interface para apresentar serviços, horários disponíveis e receber solicitações de agendamento." data-demo-features="Lista de serviços|Calendário e horários ilustrativos|Confirmação sujeita à validação do responsável">
+            <div class="demo-preview preview-booking" aria-hidden="true"><div class="preview-browser"><i></i><i></i><i></i><span>agenda.exemplo</span></div><div class="booking-head"><b>AGENDA<span>+</span></b><small>SEUS HORÁRIOS, ORGANIZADOS.</small></div><div class="booking-body"><div><small>ESCOLHA UMA DATA</small><strong>Outubro 2026</strong><p>SEG　 TER　 QUA　 QUI　 SEX</p><b>12　13　14　15　16</b></div><aside><small>HORÁRIOS</small><i>09:00</i><i>10:30</i><i>14:00</i></aside></div></div>
+            <div class="demo-card-body"><span class="demo-category">Serviços</span><h3>Agendamento online</h3><p>Organize serviços, horários e pedidos de reserva.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="sistemas" data-demo-title="Painel administrativo" data-demo-type="Dashboard e indicadores" data-demo-description="Um painel para acompanhar informações importantes, indicadores e atividades de uma operação em uma única interface." data-demo-features="Resumo de indicadores|Gráficos e atividades recentes|Navegação por módulos">
+            <div class="demo-preview preview-dashboard" aria-hidden="true"><div class="dashboard-side"><b>◈ PAINEL</b><i>Visão geral</i><i>Relatórios</i><i>Clientes</i><i>Configurações</i></div><div class="dashboard-main"><small>VISÃO GERAL</small><strong>Bom dia!</strong><div class="dash-metrics"><i>Receita<b>R$ 8,4k</b></i><i>Pedidos<b>128</b></i><i>Clientes<b>64</b></i></div><div class="dash-chart"><b>Atividade semanal</b><span>▂ ▅ ▃ ▇ ▄ ▆ ▇</span></div></div></div>
+            <div class="demo-card-body"><span class="demo-category">Sistemas</span><h3>Painel administrativo</h3><p>Centralize indicadores e informações da operação.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="sistemas" data-demo-title="Gestão de projetos" data-demo-type="Sistema de tarefas e equipes" data-demo-description="Uma interface de organização de projetos com tarefas, responsáveis, prazos e acompanhamento de andamento." data-demo-features="Quadro de tarefas por status|Responsáveis e prazos|Resumo de progresso">
+            <div class="demo-preview preview-projects" aria-hidden="true"><div class="projects-top"><b>WORKSPACE</b><small>PROJETOS　 TAREFAS　 EQUIPE</small></div><div class="projects-title"><strong>Projeto Aurora</strong><span>68% concluído</span></div><div class="project-columns"><i><b>FAZER</b><em>Definir escopo</em><em>Revisar layout</em></i><i><b>EM ANDAMENTO</b><em>Construir página</em></i><i><b>CONCLUÍDO</b><em>Briefing</em></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Sistemas</span><h3>Gestão de projetos</h3><p>Organize tarefas, responsáveis e etapas de trabalho.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="apps" data-demo-title="Aplicativo de serviços" data-demo-type="Aplicativo mobile" data-demo-description="Um aplicativo para aproximar clientes de serviços, com navegação simples, categorias, detalhes e solicitações." data-demo-features="Tela inicial e categorias|Detalhes de serviços|Área de solicitações e perfil">
+            <div class="demo-preview preview-mobile" aria-hidden="true"><div class="phone-frame"><div class="phone-notch"></div><small>Olá! 👋</small><strong>O que você<br>precisa hoje?</strong><div class="phone-search">⌕　Buscar serviços</div><div class="phone-cats"><i>⌂<small>Casa</small></i><i>✦<small>Design</small></i><i>▣<small>Tech</small></i></div><div class="phone-list"><b>Recomendados</b><i></i><i></i></div><div class="phone-tab">⌂　　　 ♡　　　 ◉</div></div></div>
+            <div class="demo-card-body"><span class="demo-category">Aplicativos</span><h3>Aplicativo de serviços</h3><p>Uma experiência mobile para descobrir e solicitar serviços.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+
+          <article class="demo-card reveal" data-demo-category="apps" data-demo-title="Plataforma educacional" data-demo-type="Aplicativo e ambiente de aprendizagem" data-demo-description="Uma área digital para organizar cursos, módulos, aulas, progresso e materiais de estudo." data-demo-features="Catálogo de cursos|Módulos e aulas|Acompanhamento de progresso">
+            <div class="demo-preview preview-learning" aria-hidden="true"><div class="learning-top"><b>APRENDA<span>+</span></b><small>CURSOS　 MINHA ÁREA</small></div><div class="learning-welcome"><small>SUA JORNADA COMEÇA AQUI</small><strong>Aprender abre<br>novos caminhos.</strong></div><div class="learning-courses"><i><b>01</b><small>Introdução à tecnologia</small></i><i><b>02</b><small>Design digital</small></i><i><b>03</b><small>Programação web</small></i></div></div>
+            <div class="demo-card-body"><span class="demo-category">Aplicativos</span><h3>Plataforma educacional</h3><p>Organize cursos, aulas e progresso de aprendizagem.</p><button class="demo-open" type="button">Ver demonstração <i class="fas fa-arrow-right"></i></button></div>
+          </article>
+        </div>
+
+        <div class="demo-disclaimer"><i class="fas fa-circle-info"></i><p><strong>Sobre estas demonstrações:</strong> os conteúdos, marcas, indicadores e informações exibidos são fictícios e servem apenas para ilustrar possibilidades de interface. Não são sistemas funcionais, lojas operacionais, clientes ou resultados reais.</p></div>
       </div>
     </section>
 
@@ -712,6 +802,18 @@
     </div><!-- /journey-container -->
   </div><!-- /journeyModal -->
 
+
+  <dialog class="demo-dialog" id="demoDialog" aria-labelledby="demoDialogTitle">
+    <div class="demo-dialog-header">
+      <div><span class="section-eyebrow" id="demoDialogType">Demonstração ilustrativa</span><h2 id="demoDialogTitle">Demonstração</h2></div>
+      <button type="button" class="icon-btn demo-dialog-close" id="demoDialogClose" aria-label="Fechar demonstração"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="demo-dialog-preview" id="demoDialogPreview"></div>
+    <div class="demo-dialog-info"><p id="demoDialogDescription"></p><h3>O que este conceito pode incluir</h3><ul id="demoDialogFeatures"></ul></div>
+    <p class="demo-dialog-note"><i class="fas fa-circle-info"></i> Prévia conceitual. O projeto real é definido conforme as necessidades de cada cliente.</p>
+    <div class="demo-dialog-actions"><button type="button" class="btn-primary" id="demoDialogRequest"><i class="fas fa-comment-dots"></i> Tenho interesse em algo assim</button><button type="button" class="btn-outline" id="demoDialogCloseBottom">Fechar</button></div>
+  </dialog>
+
   <!-- ============================================================
        FOOTER
        ============================================================ -->
@@ -730,6 +832,7 @@
           <h4>Navegação</h4>
           <ul class="footer-links">
             <li><a href="#portfolio"><i class="fas fa-arrow-right"></i> Portfólio</a></li>
+            <li><a href="#demonstracoes"><i class="fas fa-arrow-right"></i> Demonstrações</a></li>
             <li><a href="#como-funciona"><i class="fas fa-arrow-right"></i> Como funciona</a></li>
             <li><a href="#faq"><i class="fas fa-arrow-right"></i> Perguntas frequentes</a></li>
             <li><a href="#modelo-comercial"><i class="fas fa-arrow-right"></i> Modelo comercial</a></li>
