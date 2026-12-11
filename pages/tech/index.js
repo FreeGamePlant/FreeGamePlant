@@ -97,6 +97,47 @@ function bindJourneyOverlayDismiss() {
    4. Reveal on scroll (animações suaves das seções)
    ============================================================ */
 
+
+/* ============================================================
+   10. Navegação contextual + progresso de leitura
+   ============================================================ */
+function initSectionExperience() {
+  const progress = document.getElementById('techScrollProgress');
+  const navLinks = [...document.querySelectorAll('.main-nav a[href^="#"]')];
+  const sections = navLinks
+    .map(link => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+  let ticking = false;
+  const updateProgress = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+    if (progress) progress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateProgress);
+      ticking = true;
+    }
+  }, { passive: true });
+  updateProgress();
+
+  if (!('IntersectionObserver' in window) || !navLinks.length) return;
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!visible) return;
+    navLinks.forEach(link => {
+      const active = link.getAttribute('href') === `#${visible.target.id}`;
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-22% 0px -62% 0px', threshold: [0, .15, .35, .6] });
+  sections.forEach(section => observer.observe(section));
+}
+
 function initReveal() {
   const targets = document.querySelectorAll('.reveal');
   if (!targets.length) return;
@@ -191,6 +232,7 @@ function boot() {
 
   // Melhorias de UI
   initReveal();
+  initSectionExperience();
   initSmoothScroll();
   initImageFallbacks();
 
