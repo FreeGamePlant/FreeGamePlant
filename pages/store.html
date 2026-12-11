@@ -268,9 +268,9 @@
         </p>
 
         <div class="action-buttons">
-          <a href="../assets/mcaddon/FGPVanilla_1.0.1.mcaddon" class="pixel-button primary" download>
-            <i class="fas fa-download"></i> BAIXAR
-          </a>
+          <button class="pixel-button primary" type="button" disabled aria-describedby="vanillaDownloadStatus">
+            <i class="fas fa-clock" aria-hidden="true"></i> DOWNLOAD INDISPONÍVEL
+          </button>
           <button class="pixel-button accent" id="contentButton">
             <i class="fas fa-book"></i> CONTEÚDO
           </button>
@@ -281,6 +281,7 @@
             <i class="fab fa-reddit"></i> COMUNIDADE
           </a>
         </div>
+        <p class="mod-description" id="vanillaDownloadStatus" role="status">O pacote FGP Vanilla+ não está presente no repositório neste momento. O download será habilitado quando o arquivo oficial for publicado.</p>
 
         <!-- Painel de conteúdo -->
         <div class="content-panel" id="contentPanel">
