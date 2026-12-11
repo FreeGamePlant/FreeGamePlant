@@ -35,7 +35,7 @@
        ============================================================ -->
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <button class="icon-btn" id="hamburgerBtn" aria-label="Abrir menu">
+      <button class="icon-btn" id="hamburgerBtn" aria-label="Abrir menu" aria-controls="sideMenu" aria-expanded="false">
         <i class="fas fa-bars"></i>
       </button>
 
@@ -45,7 +45,7 @@
         <span class="logo-tag">TECH</span>
       </a>
 
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="Navegação principal">
         <a href="#portfolio">Portfólio</a>
         <a href="#como-funciona">Processo</a>
         <a href="#categorias">Serviços</a>
@@ -772,5 +772,44 @@
 
   <!-- JS externo do módulo Tech -->
   <script type="module" src="tech/index.js"></script>
+
+<script>
+(() => {
+  const menu = document.getElementById('sideMenu');
+  const overlay = document.getElementById('sideOverlay');
+  const openButton = document.getElementById('hamburgerBtn');
+  if (!menu || !overlay || !openButton) return;
+
+  const closeMenu = (restoreFocus = true) => {
+    menu.classList.remove('open');
+    menu.setAttribute('aria-hidden', 'true');
+    menu.setAttribute('inert', '');
+    openButton.setAttribute('aria-expanded', 'false');
+    overlay.classList.remove('open');
+    if (restoreFocus) openButton.focus();
+  };
+
+  const openMenu = () => {
+    menu.classList.add('open');
+    menu.removeAttribute('inert');
+    menu.setAttribute('aria-hidden', 'false');
+    openButton.setAttribute('aria-expanded', 'true');
+    overlay.classList.add('open');
+    menu.querySelector('a')?.focus();
+  };
+
+  openButton.addEventListener('click', openMenu);
+  overlay.addEventListener('click', () => closeMenu());
+  menu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      if (link.id !== 'accessosSideBtn') closeMenu(false);
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('open')) closeMenu();
+  });
+})();
+</script>
+
 </body>
 </html>
