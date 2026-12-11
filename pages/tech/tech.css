@@ -3380,7 +3380,7 @@ footer{border-top:1px solid rgba(150,180,220,.12);background:linear-gradient(180
 .hero-kicker{margin:0 0 13px;color:var(--accent);font-size:.7rem;font-weight:850;letter-spacing:.2em}
 .tech-hero h1{max-width:700px;margin:0 0 22px;font-size:clamp(3rem,6.5vw,5.6rem);line-height:.99;letter-spacing:-.065em;font-weight:900;background:none;-webkit-text-fill-color:initial;color:var(--text)}
 .tech-hero h1 span{display:block;color:transparent;background:linear-gradient(100deg,var(--primary),var(--accent) 72%,#9ce9e4);background-clip:text;-webkit-background-clip:text}
-.hero-description{max-width:590px;margin:0 0 30px;color:rgba(221,232,247,.72);font-size:clamp(.98rem,1.4vw,1.1rem);line-height:1.85}
+.tech-hero .hero-inner .hero-description{max-width:590px;margin:0 0 30px;color:rgba(221,232,247,.72);font-size:clamp(.98rem,1.4vw,1.1rem);line-height:1.85}
 .tech-hero .hero-actions{justify-content:flex-start;gap:12px;margin-bottom:0}
 .tech-hero .btn-start{padding:15px 23px;border-radius:12px}
 .tech-hero .hero-highlights{justify-content:flex-start;gap:13px 22px;margin-top:32px}
