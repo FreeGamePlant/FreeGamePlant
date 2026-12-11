@@ -808,8 +808,14 @@
       <div><span class="section-eyebrow" id="demoDialogType">Demonstração ilustrativa</span><h2 id="demoDialogTitle">Demonstração</h2></div>
       <button type="button" class="icon-btn demo-dialog-close" id="demoDialogClose" aria-label="Fechar demonstração"><i class="fas fa-xmark"></i></button>
     </div>
-    <div class="demo-dialog-preview" id="demoDialogPreview"></div>
-    <div class="demo-dialog-info"><p id="demoDialogDescription"></p><h3>O que este conceito pode incluir</h3><ul id="demoDialogFeatures"></ul></div>
+    <div class="demo-preview-toolbar" role="group" aria-label="Tamanho da prévia">
+      <span>Visualização</span>
+      <button type="button" class="demo-device is-active" data-demo-device="desktop" aria-pressed="true"><i class="fas fa-desktop"></i> Desktop</button>
+      <button type="button" class="demo-device" data-demo-device="tablet" aria-pressed="false"><i class="fas fa-tablet-screen-button"></i> Tablet</button>
+      <button type="button" class="demo-device" data-demo-device="mobile" aria-pressed="false"><i class="fas fa-mobile-screen-button"></i> Celular</button>
+    </div>
+    <div class="demo-dialog-preview is-desktop" id="demoDialogPreview"><iframe id="demoPreviewFrame" title="Prévia interativa da demonstração" sandbox="allow-scripts allow-forms"></iframe></div>
+    <div class="demo-dialog-info"><p id="demoDialogDescription"></p><h3>O que este conceito pode incluir</h3><ul id="demoDialogFeatures"></ul><p class="demo-interaction-hint"><i class="fas fa-hand-pointer"></i> Experimente menus, filtros, botões e controles dentro da prévia. Os dados são fictícios; nenhuma ação gera pedidos reais.</p></div>
     <p class="demo-dialog-note"><i class="fas fa-circle-info"></i> Prévia conceitual. O projeto real é definido conforme as necessidades de cada cliente.</p>
     <div class="demo-dialog-actions"><button type="button" class="btn-primary" id="demoDialogRequest"><i class="fas fa-comment-dots"></i> Tenho interesse em algo assim</button><button type="button" class="btn-outline" id="demoDialogCloseBottom">Fechar</button></div>
   </dialog>
