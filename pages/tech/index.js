@@ -11,6 +11,7 @@ import { initAssistant, openJourney, closeJourney } from './modules/assistant.js
 import { initModals } from './modules/modals.js';
 import { CATEGORIES_DB } from './modules/state.js';
 import { initDemos } from './modules/demos.js';
+import { initQuoteSimulator } from './modules/quote-simulator.js';
 
 /* ============================================================
    1. Helpers locais
@@ -180,6 +181,7 @@ function boot() {
   safeCall('Catalog', initCatalog);
   safeCall('Assistant', initAssistant);
   safeCall('Demos', initDemos);
+  safeCall('Quote simulator', initQuoteSimulator);
 
   // Eventos que dependem de múltiplos módulos
   bindJourneyTriggers();
