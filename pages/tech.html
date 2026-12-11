@@ -99,7 +99,7 @@
       <span class="menu-label">Outros</span>
 
       <a href="store.html"><i class="fas fa-store"></i> FGP Store</a>
-      <a href="#" id="accessosSideBtn"><i class="fas fa-address-book"></i> FGP Acessos</a>
+      <a href="#accessosModal" id="accessosSideBtn"><i class="fas fa-address-book"></i> FGP Acessos</a>
     </nav>
   </aside>
 
@@ -744,7 +744,7 @@
           <ul class="footer-links">
             <li><a href="../index.html"><i class="fas fa-arrow-right"></i> Início FGP</a></li>
             <li><a href="store.html"><i class="fas fa-arrow-right"></i> FGP Store</a></li>
-            <li><a id="accessosFooterBtn"><i class="fas fa-arrow-right"></i> Acessos</a></li>
+            <li><a href="#accessosModal" id="accessosFooterBtn"><i class="fas fa-arrow-right"></i> Acessos</a></li>
           </ul>
         </div>
 
@@ -789,6 +789,39 @@
     if (restoreFocus) openButton.focus();
   };
 
+  const modal = document.getElementById('accessosModal');
+  const closeModalButton = document.getElementById('closeAccessosBtn');
+  let lastModalTrigger = null;
+  const openAccessosModal = trigger => {
+    if (!modal) return;
+    lastModalTrigger = trigger;
+    modal.classList.add('open');
+    modal.removeAttribute('inert');
+    modal.setAttribute('aria-hidden', 'false');
+    closeModalButton?.focus();
+  };
+  const closeAccessosModal = () => {
+    if (!modal?.classList.contains('open')) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('inert', '');
+    lastModalTrigger?.focus();
+  };
+
+  document.getElementById('accessosSideBtn')?.addEventListener('click', event => {
+    event.preventDefault();
+    closeMenu(false);
+    openAccessosModal(event.currentTarget);
+  });
+  document.getElementById('accessosFooterBtn')?.addEventListener('click', event => {
+    event.preventDefault();
+    openAccessosModal(event.currentTarget);
+  });
+  closeModalButton?.addEventListener('click', closeAccessosModal);
+  modal?.addEventListener('click', event => {
+    if (event.target === modal) closeAccessosModal();
+  });
+
   const openMenu = () => {
     menu.classList.add('open');
     menu.removeAttribute('inert');
@@ -806,7 +839,9 @@
     });
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.classList.contains('open')) closeMenu();
+    if (event.key !== 'Escape') return;
+    if (modal?.classList.contains('open')) closeAccessosModal();
+    else if (menu.classList.contains('open')) closeMenu();
   });
 })();
 </script>
