@@ -1808,7 +1808,7 @@ function resetJourneyState() {
 export function openJourney(opts = {}) {
   submissionSucceeded = false;
 
-  const { category, subcategory, reset = false } = opts;
+  const { category, subcategory, reset = false, quoteSummary = '' } = opts;
 
   let loaded = false;
 
@@ -1824,6 +1824,11 @@ export function openJourney(opts = {}) {
   if (category) {
     JourneyState.category = category;
     if (subcategory) JourneyState.subcategory = subcategory;
+  }
+
+  if (quoteSummary) {
+    const existing = String(JourneyState.commercialObservations || '').trim();
+    JourneyState.commercialObservations = [existing, String(quoteSummary).trim()].filter(Boolean).join('\n\n');
   }
    
    currentSteps = buildActiveSteps();
