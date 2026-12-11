@@ -158,21 +158,26 @@
        3. VIEW SWITCHER
        ============================================================ */
     function showView(name) {
-      // Oculta todas
-      document.querySelectorAll('.store-view').forEach(v => v.classList.add('hidden'));
-      // Mostra a alvo
       const target = document.getElementById(name + '-view');
-      if (target) {
-        target.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-      // Atualiza nav ativo
-      document.querySelectorAll('.main-nav a').forEach(a => {
-        if (a.dataset.view === name) a.classList.add('active');
-        else a.classList.remove('active');
+      if (!target) return;
+
+      document.querySelectorAll('.store-view').forEach(view => {
+        view.classList.add('hidden');
       });
-      // Fecha menus
-      closeSideMenu();
+      target.classList.remove('hidden');
+
+      document.querySelectorAll('[data-view]').forEach(control => {
+        if (control.closest('.main-nav')) {
+          const active = control.dataset.view === name;
+          control.classList.toggle('active', active);
+          if (active) control.setAttribute('aria-current', 'page');
+          else control.removeAttribute('aria-current');
+        }
+      });
+
+      closeSideMenu({ restoreFocus: false });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      target.focus({ preventScroll: true });
     }
 
     // Delegação global — qualquer [data-view] troca de view
@@ -462,15 +467,19 @@
     /* ============================================================
        8. SIDE MENU
        ============================================================ */
-    function closeSideMenu() {
+    function closeSideMenu({ restoreFocus = true } = {}) {
       const menu = document.getElementById('sideMenu');
       const overlay = document.getElementById('sideOverlay');
       const colorPanel = document.getElementById('colorPanel');
+      const openBtn = document.getElementById('hamburgerBtn');
       menu.classList.remove('open');
       menu.setAttribute('aria-hidden', 'true');
+      menu.setAttribute('inert', '');
+      openBtn.setAttribute('aria-expanded', 'false');
       if (!colorPanel.classList.contains('open')) {
         overlay.classList.remove('open');
       }
+      if (restoreFocus) openBtn.focus();
     }
 
     function setupSideMenu() {
@@ -480,8 +489,11 @@
 
       openBtn.addEventListener('click', () => {
         menu.classList.add('open');
+        menu.removeAttribute('inert');
         overlay.classList.add('open');
         menu.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        menu.querySelector('a')?.focus();
       });
 
       overlay.addEventListener('click', () => {
@@ -490,6 +502,8 @@
         if (colorPanel.classList.contains('open')) {
           colorPanel.classList.remove('open');
           colorPanel.setAttribute('aria-hidden', 'true');
+          colorPanel.setAttribute('inert', '');
+          document.getElementById('colorBtn').setAttribute('aria-expanded', 'false');
         }
       });
 
